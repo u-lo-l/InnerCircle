@@ -6,7 +6,7 @@
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/07/26 11:31:17 by dkim2             #+#    #+#             */
-/*   Updated: 2022/07/31 23:58:27 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/08/01 18:28:04 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,13 +15,50 @@
 #include <math.h>
 #include <stdio.h>
 
+static void mlx_renew_image(t_mlx *mlx)
+{
+	mlx_destroy_image(mlx->mlx, mlx->image->img);
+	mlx->image->img = mlx_new_image(mlx->mlx, mlx->width, mlx->height);
+	mlx->image->addr = mlx_get_data_addr(mlx->image->img, &(mlx->image->bpp), \
+								&(mlx->image->line), &(mlx->image->endian));
+	ray_cast(mlx);
+	mlx_put_image_to_window(mlx->mlx, mlx->win, mlx->image->img, 0, 0);
+}
+
 int	keydown(int keycode, t_mlx *mlx)
 {
-	if (keycode == 53)
+	const int STRIDE = 4;
+
+	if (keycode == ESC)
 	{
 		delete_mlx(mlx);
 		exit(0);
 	}
+	else
+	{
+		if (keycode == RARROW)
+		{
+			printf("->\n");
+			mlx->scene->light->org.x += STRIDE;
+		}
+		else if (keycode == LARROW)
+		{
+			printf("<-\n");
+			mlx->scene->light->org.x -= STRIDE;
+		}
+		else if (keycode == UARROW)
+		{
+			printf("^\n");
+			mlx->scene->light->org.y -= STRIDE;
+		}
+		else if (keycode == DARROW)
+		{
+			printf("v\n");
+			mlx->scene->light->org.y += STRIDE;
+		}
+		mlx_renew_image(mlx);
+	}
+	
 	return (0);
 }
 

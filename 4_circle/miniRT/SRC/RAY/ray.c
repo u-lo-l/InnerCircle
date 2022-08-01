@@ -6,7 +6,7 @@
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/07/06 08:08:24 by dkim2             #+#    #+#             */
-/*   Updated: 2022/08/01 16:27:29 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/08/01 18:14:27 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,27 +18,6 @@
 #include <stdio.h>
 #include <time.h>
 #include <math.h>
-
-// t_ray	*create_ray(t_vec3 org, t_vec3 dir)
-// {
-// 	return (NULL);
-// }
-
-// void	free_raylst(t_ray **pray)
-// {
-// 	t_ray	*curr;
-// 	t_ray	*next;
-
-// 	curr = *pray;
-// 	while (curr)
-// 	{
-// 		next = curr->next;
-// 		free(curr);
-// 		curr = next;
-// 	}
-// 	free(*pray);
-// 	*pray = NULL;
-// }
 
 static unsigned int secondary_ray_cast(t_mlx *mlx, t_vec3 intersection, t_object_base *obj, int print)
 {

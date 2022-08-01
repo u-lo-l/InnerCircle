@@ -6,7 +6,7 @@
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/07/07 05:05:37 by dkim2             #+#    #+#             */
-/*   Updated: 2022/07/31 22:58:18 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/08/01 18:21:32 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,7 +80,8 @@ int	transform_to_cam_cord(t_scene *scene)
 	printf("\n");
 	transform_lights(scene);
 	transform_objects(scene);
-	scene->cam->pos = create_vec3(0, 0, 0);
+	scene->cam->pos = transform_by_mat33((scene->global), (scene->cam->pos));
+	scene->cam->pos = vec3_subtract((scene->cam->pos), (scene->cam->pos));
 	scene->cam->dir = transform_by_mat33((scene->global), (scene->cam->dir));
 	return (TRUE);
 }

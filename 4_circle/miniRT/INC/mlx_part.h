@@ -6,16 +6,19 @@
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/07/26 11:29:13 by dkim2             #+#    #+#             */
-/*   Updated: 2022/07/31 23:40:17 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/08/01 18:03:50 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include <mlx.h>
-#include "../INC/scene.h"
+# include "../INC/scene.h"
+# ifdef linux
+#  include "mlx_keycode_linux.h"
+# else
+#  include "mlx_keycode.h"
+# endif
 
-#define BACKGROUND (0X222222)
-
-
+# define BACKGROUND (0X222222)
 
 t_mlx	*create_mlx(t_scene *scene, unsigned int width, unsigned int height, char * const filename );
 
