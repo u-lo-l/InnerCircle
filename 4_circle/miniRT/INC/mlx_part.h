@@ -3,16 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   mlx_part.h                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
+/*   By: dkim2 <dkim2@student.42seoul.kr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/07/26 11:29:13 by dkim2             #+#    #+#             */
-/*   Updated: 2022/08/01 18:03:50 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/08/02 01:52:03 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include <mlx.h>
 # include "../INC/scene.h"
-# ifdef linux
+# ifdef __linux__
 #  include "mlx_keycode_linux.h"
 # else
 #  include "mlx_keycode.h"

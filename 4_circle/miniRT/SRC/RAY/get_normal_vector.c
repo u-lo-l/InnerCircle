@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   get_normal_vector.c                                :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
+/*   By: dkim2 <dkim2@student.42seoul.kr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/08/01 10:41:21 by dkim2             #+#    #+#             */
-/*   Updated: 2022/08/01 16:22:33 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/08/02 01:49:31 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,18 +54,6 @@ static t_vec3 get_cylinder_normal(t_object_base *obj, t_vec3 intersection, t_vec
 	t_vec3	org_to_intersection;
 	t_vec3	cam_to_intersection;
 	t_vec3	normal;
-	// double	height;
-
-	// cam_to_intersection = vec3_subtract(intersection, cam_pos);
-	// org_to_intersection = vec3_subtract(intersection, obj->org);
-	// height = vec3_dot(org_to_intersection, obj->normal);
-	// if ((height <= obj->height + 0.01 && height >= obj->height - 0.01)\
-	// 	|| (height <= 0.01 && height >= -0.01) )
-	// {
-	// 	normal = obj->normal;
-	// 	if (vec3_dot(obj->normal, cam_to_intersection) > 0)
-	// 		normal = vec3_scale(normal, -1);
-	// }
 
 	cam_to_intersection = vec3_subtract(intersection, cam_pos);
 	org_to_intersection = vec3_subtract(intersection, obj->org);
@@ -92,5 +80,4 @@ static t_vec3 get_cylinder_normal(t_object_base *obj, t_vec3 intersection, t_vec
 		vec3_cross((vec3_subtract(cam_pos, obj->org)), obj->normal))) < obj->radius)
 		normal = vec3_scale(normal, -1);
 	return (normal);
-	// 1) 완전 내부에 있는 경우
 }

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   mlx_event.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
+/*   By: dkim2 <dkim2@student.42seoul.kr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/07/26 11:31:17 by dkim2             #+#    #+#             */
-/*   Updated: 2022/08/01 18:28:04 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/08/02 02:10:33 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,7 @@ static void mlx_renew_image(t_mlx *mlx)
 int	keydown(int keycode, t_mlx *mlx)
 {
 	const int STRIDE = 4;
-
+	printf("keycode : %d\n", keycode);
 	if (keycode == ESC)
 	{
 		delete_mlx(mlx);
@@ -55,6 +55,16 @@ int	keydown(int keycode, t_mlx *mlx)
 		{
 			printf("v\n");
 			mlx->scene->light->org.y += STRIDE;
+		}
+		else if (keycode == KEY_I)
+		{
+			printf("v\n");
+			mlx->scene->light->org.z += STRIDE;
+		}
+		else if (keycode == KEY_O)
+		{
+			printf("v\n");
+			mlx->scene->light->org.z -= STRIDE;
 		}
 		mlx_renew_image(mlx);
 	}
