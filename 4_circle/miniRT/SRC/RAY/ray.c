@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ray.c                                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkim2 <dkim2@student.42seoul.kr>           +#+  +:+       +#+        */
+/*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/07/06 08:08:24 by dkim2             #+#    #+#             */
-/*   Updated: 2022/08/01 02:35:13 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/08/01 16:27:29 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,7 +48,7 @@ static unsigned int secondary_ray_cast(t_mlx *mlx, t_vec3 intersection, t_object
 	t_vec3			normal;
 	t_vec3			ray;
 
-	normal = vec3_normalize(get_normal_vector(obj, intersection));
+	normal = vec3_normalize(get_normal_vector(obj, intersection, mlx->scene->cam->pos));
 	ray = vec3_normalize(vec3_subtract(mlx->scene->light->org, intersection));
 	if (print)
 	{

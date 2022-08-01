@@ -5,39 +5,92 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2022/07/31 22:14:36 by dkim2             #+#    #+#             */
-/*   Updated: 2022/07/31 23:28:26 by dkim2            ###   ########.fr       */
+/*   Created: 2022/08/01 10:41:21 by dkim2             #+#    #+#             */
+/*   Updated: 2022/08/01 16:22:33 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../Libft_vector/vector3.h"
 #include "../../INC/scene.h"
+#include <stdio.h>
+static t_vec3 get_plane_normal(t_object_base *obj, t_vec3 cam_pos);
+static t_vec3 get_sphere_normal(t_object_base *obj, t_vec3 intersection, t_vec3 cam_pos);
+static t_vec3 get_cylinder_normal(t_object_base *obj, t_vec3 intersection, t_vec3 cam_pos);
 
-// 카메라가 물체 안에 있는 경우느 고려되지 않았다.
-static t_vec3 get_cylinder_normal(t_object_base *obj, t_vec3 intersection);
-
-t_vec3 get_normal_vector(t_object_base *obj, t_vec3 intersection)
+t_vec3 get_normal_vector(t_object_base *obj, t_vec3 intersection , t_vec3 cam_pos)
 {
 	if (obj->obj_type == E_PLANE)
-		return (obj->normal);
+		return (get_plane_normal(obj, cam_pos));
 	else if (obj->obj_type == E_SPHERE)
-		return (vec3_normalize(vec3_subtract(intersection, obj->org)));
+		return (get_sphere_normal(obj, intersection, cam_pos));
 	else if (obj->obj_type == E_CYLINDER)
-		return (vec3_normalize(get_cylinder_normal(obj, intersection)));
+		return (vec3_normalize(get_cylinder_normal(obj, intersection, cam_pos)));
 	return (create_vec3(0, 0, 0));
 }
 
-static t_vec3 get_cylinder_normal(t_object_base *O, t_vec3 I)
+static t_vec3 get_plane_normal(t_object_base *obj, t_vec3 cam_pos)
 {
-	t_vec3	relative_i;
-	double	height;
+	t_vec3	org_to_cam;
 
-	relative_i = vec3_subtract(I, O->org);
-	height = vec3_dot(relative_i, O->normal);
-	if (height == O->height)
-		return (O->normal);
-	else if (height == 0)
-		return (vec3_scale(O->normal, -1));
+	org_to_cam = vec3_subtract(cam_pos, obj->org);
+	if (vec3_dot(org_to_cam, obj->normal) > 0)
+		return (obj->normal);
 	else
-		return (vec3_cross(O->normal, vec3_cross(relative_i, O->normal)));
+		return (vec3_scale(obj->normal, -1));
+}
+
+static t_vec3 get_sphere_normal(t_object_base *obj, t_vec3 intersection, t_vec3 cam_pos)
+{
+	t_vec3	normal;
+
+	normal = vec3_normalize(vec3_subtract(intersection, obj->org));
+	if (vec3_l2norm(vec3_subtract(cam_pos, obj->org)) < obj->radius)
+		return (vec3_scale(normal, -1));
+	return (normal);
+}
+
+
+static t_vec3 get_cylinder_normal(t_object_base *obj, t_vec3 intersection, t_vec3 cam_pos)
+{
+	t_vec3	org_to_intersection;
+	t_vec3	cam_to_intersection;
+	t_vec3	normal;
+	// double	height;
+
+	// cam_to_intersection = vec3_subtract(intersection, cam_pos);
+	// org_to_intersection = vec3_subtract(intersection, obj->org);
+	// height = vec3_dot(org_to_intersection, obj->normal);
+	// if ((height <= obj->height + 0.01 && height >= obj->height - 0.01)\
+	// 	|| (height <= 0.01 && height >= -0.01) )
+	// {
+	// 	normal = obj->normal;
+	// 	if (vec3_dot(obj->normal, cam_to_intersection) > 0)
+	// 		normal = vec3_scale(normal, -1);
+	// }
+
+	cam_to_intersection = vec3_subtract(intersection, cam_pos);
+	org_to_intersection = vec3_subtract(intersection, obj->org);
+	if (vec3_dot(org_to_intersection, obj->normal) <= 0.00001 && \
+		vec3_dot(org_to_intersection, obj->normal) >= -0.00001)
+	{
+		normal = obj->normal;
+		if (vec3_dot(obj->normal, cam_to_intersection) > 0)
+			normal = vec3_scale(normal, -1);
+		return (normal);
+	}
+	org_to_intersection = vec3_subtract(intersection, vec3_add(obj->org, vec3_scale(obj->normal, obj->height)));
+	if (vec3_dot(org_to_intersection, obj->normal) <= 0.00001 && \
+		vec3_dot(org_to_intersection, obj->normal) >= -0.00001)
+	{
+		normal = obj->normal;
+		if (vec3_dot(obj->normal, cam_to_intersection) > 0)
+			normal = vec3_scale(normal, -1);
+		return (normal);
+	}
+	normal = vec3_cross(obj->normal, vec3_cross(org_to_intersection, obj->normal));
+	normal = vec3_normalize(normal);
+	if (vec3_l2norm(vec3_cross(obj->normal, \
+		vec3_cross((vec3_subtract(cam_pos, obj->org)), obj->normal))) < obj->radius)
+		normal = vec3_scale(normal, -1);
+	return (normal);
+	// 1) 완전 내부에 있는 경우
 }

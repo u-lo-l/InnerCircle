@@ -6,7 +6,7 @@
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/07/26 11:25:46 by dkim2             #+#    #+#             */
-/*   Updated: 2022/07/31 22:57:30 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/08/01 16:10:24 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,14 +73,3 @@ void	delete_mlx(t_mlx *mlx)
 	free(mlx->mlx);
 	free(mlx);
 }
-
-// void	mlx_part(t_scene *scene, unsigned int width, unsigned int height)
-// {
-// 	t_mlx	*mlx;
-
-// 	mlx = create_mlx(scene, width, height);
-// 	if (mlx == NULL)
-// 		return ;
-// 	ft_mlx_set_image_background(mlx);
-// 	mlx_put_image_to_window(mlx->mlx, mlx->win, mlx->image->img, 0, 0);
-// }
