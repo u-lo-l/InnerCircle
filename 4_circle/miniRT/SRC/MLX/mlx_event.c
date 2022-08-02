@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   mlx_event.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkim2 <dkim2@student.42seoul.kr>           +#+  +:+       +#+        */
+/*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/07/26 11:31:17 by dkim2             #+#    #+#             */
-/*   Updated: 2022/08/02 02:10:33 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/08/02 16:34:10 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,41 +34,39 @@ int	keydown(int keycode, t_mlx *mlx)
 		delete_mlx(mlx);
 		exit(0);
 	}
-	else
+	else if (keycode == RARROW)
 	{
-		if (keycode == RARROW)
-		{
-			printf("->\n");
-			mlx->scene->light->org.x += STRIDE;
-		}
-		else if (keycode == LARROW)
-		{
-			printf("<-\n");
-			mlx->scene->light->org.x -= STRIDE;
-		}
-		else if (keycode == UARROW)
-		{
-			printf("^\n");
-			mlx->scene->light->org.y -= STRIDE;
-		}
-		else if (keycode == DARROW)
-		{
-			printf("v\n");
-			mlx->scene->light->org.y += STRIDE;
-		}
-		else if (keycode == KEY_I)
-		{
-			printf("v\n");
-			mlx->scene->light->org.z += STRIDE;
-		}
-		else if (keycode == KEY_O)
-		{
-			printf("v\n");
-			mlx->scene->light->org.z -= STRIDE;
-		}
-		mlx_renew_image(mlx);
+		printf("->\n");
+		mlx->scene->light->org.x += STRIDE;
 	}
-	
+	else if (keycode == LARROW)
+	{
+		printf("<-\n");
+		mlx->scene->light->org.x -= STRIDE;
+	}
+	else if (keycode == UARROW)
+	{
+		printf("^\n");
+		mlx->scene->light->org.y -= STRIDE;
+	}
+	else if (keycode == DARROW)
+	{
+		printf("v\n");
+		mlx->scene->light->org.y += STRIDE;
+	}
+	else if (keycode == KEY_I)
+	{
+		printf("I\n");
+		mlx->scene->light->org.z += STRIDE;
+	}
+	else if (keycode == KEY_O)
+	{
+		printf("O\n");
+		mlx->scene->light->org.z -= STRIDE;
+	}
+	else
+		return (0);
+	mlx_renew_image(mlx);
 	return (0);
 }
 
@@ -82,17 +80,11 @@ int	destroy(t_mlx *mlx)
 
 int mousedown(int button, int x, int y, t_mlx *mlx)
 {
-	double			d;
-	t_vec3			ray;
-
 	if (!mlx)
 		return (0);
 	if (button == 1)
 	{
 		printf("[%u, %u] : ", x, y);	
-		d = ((double)mlx->width / 2) / tan(mlx->scene->cam->hfov / 2);
-		ray = create_vec3((int)(x - mlx->width / 2), (int)(y - mlx->height / 2), d);
-		single_ray_cast(mlx, vec3_normalize(ray), create_vec3(0,0,0), 1);
 		printf("\n");
 	}
 	return (0);

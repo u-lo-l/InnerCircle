@@ -6,7 +6,7 @@
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/07/07 18:20:28 by dkim2             #+#    #+#             */
-/*   Updated: 2022/07/31 22:58:09 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/08/02 13:05:23 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,9 +20,9 @@ static void	info_plane(t_object_base *obj)
 	int	green;
 	int	blue;
 
-	red = (obj->color >> 16) & 0xff;
-	green = (obj->color >> 8) & 0xff;
-	blue = (obj->color) & 0xff;
+	red = obj->color.red;
+	green = obj->color.green;
+	blue = obj->color.blue;
 	printf("\ttype : PLANE\n");
 	printf("\torg : [%3.4f, %3.4f, %3.4f]\n", obj->org.x \
 											, obj->org.y \
@@ -40,9 +40,9 @@ static void	info_sphere(t_object_base *obj)
 	int	green;
 	int	blue;
 
-	red = (obj->color >> 16) & 0xff;
-	green = (obj->color >> 8) & 0xff;
-	blue = (obj->color) & 0xff;
+	red = obj->color.red;
+	green = obj->color.green;
+	blue = obj->color.blue;
 	printf("\ttype : SPHERE\n");
 	printf("\torg : [%3.4f, %3.4f, %3.4f]\n", obj->org.x \
 											, obj->org.y \
@@ -58,9 +58,9 @@ static void	info_cylinder(t_object_base *obj)
 	int	green;
 	int	blue;
 
-	red = (obj->color >> 16) & 0xff;
-	green = (obj->color >> 8) & 0xff;
-	blue = (obj->color) & 0xff;
+	red = obj->color.red;
+	green = obj->color.green;
+	blue = obj->color.blue;
 	printf("\ttype : CYLINDER\n");
 	printf("\torg : [%3.4f, %3.4f, %3.4f]\n", obj->org.x \
 											, obj->org.y \

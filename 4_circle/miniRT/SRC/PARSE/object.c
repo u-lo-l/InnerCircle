@@ -6,7 +6,7 @@
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/07/06 08:41:42 by dkim2             #+#    #+#             */
-/*   Updated: 2022/07/31 22:57:44 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/08/02 13:19:51 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,7 @@
 #include <stdlib.h>
 #include <math.h>
 
-void	ft_addlst_back(t_object_base *objlst, t_object_base *node)
+static void	ft_addlst_back(t_object_base *objlst, t_object_base *node)
 {
 	t_object_base	*last;
 

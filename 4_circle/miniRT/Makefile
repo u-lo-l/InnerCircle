@@ -6,7 +6,7 @@
 #    By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2022/07/06 19:49:19 by dkim2             #+#    #+#              #
-#    Updated: 2022/07/31 22:48:16 by dkim2            ###   ########.fr        #
+#    Updated: 2022/08/02 14:20:05 by dkim2            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -25,9 +25,9 @@ LIBV = ./Libft_vector/libvector.a
 OBJ_FILES = COLOR/color.o \
 			MLX/mlx_event.o MLX/mlx_part.o\
 			PARSE/camera.o PARSE/light.o PARSE/object.o PARSE/read_file.o \
-			RAY/ray.o RAY/object_intersect.o RAY/cylinder_intersection.o RAY/get_normal_vector.o\
+			RAY/ray.o RAY/object_intersect.o RAY/cylinder_intersection.o RAY/get_normal_vector.o RAY/reflection.o\
 			SCENE/print_scene.o SCENE/print_scene2.o SCENE/scene_utils.o SCENE/scene1.o SCENE/scene2.o \
-			main.o
+			main.o 
 
 OBJS = ${addprefix SRC/, ${OBJ_FILES}}
 

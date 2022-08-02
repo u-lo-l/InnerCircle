@@ -6,7 +6,7 @@
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/07/28 13:11:12 by dkim2             #+#    #+#             */
-/*   Updated: 2022/07/31 22:57:50 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/08/02 13:03:44 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,7 +34,7 @@ static double	above_cylinder_inside(t_vec3 ray, \
 	intersection = vec3_scale(ray, dist);
 	if (vec3_l2norm(vec3_subtract(intersection, center)) > obj->radius)
 		return (NAN);
-	*pcolor = obj->color / 2;
+	*pcolor = color_to_hex(obj->color);
 	return (vec3_l2norm(intersection));
 }
 
@@ -56,7 +56,7 @@ static double	below_cylinder_inside(t_vec3 ray, \
 	intersection = vec3_scale(ray, dist);
 	if (vec3_l2norm(vec3_subtract(intersection, center)) > obj->radius)
 		return (NAN);
-	*pcolor = obj->color / 2;
+	*pcolor = color_to_hex(obj->color);
 	return (vec3_l2norm(intersection));
 }
 
@@ -111,7 +111,7 @@ static double	outside_cylinder(t_vec3 ray, \
 		return (below_cylinder_inside(ray, obj, pcolor, offset));
 	else if (height > obj->height)
 		return (above_cylinder_inside(ray, obj, pcolor, offset));
-	*pcolor = obj->color;
+	*pcolor = color_to_hex(obj->color);
 	return (distance);
 }
 

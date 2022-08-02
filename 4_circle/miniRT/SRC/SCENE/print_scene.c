@@ -6,7 +6,7 @@
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/07/07 18:11:26 by dkim2             #+#    #+#             */
-/*   Updated: 2022/07/31 22:58:06 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/08/02 13:04:33 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,9 +45,9 @@ void	info_scene(t_scene *scene)
 	int	green;
 	int	blue;
 
-	red = (scene->ambient_color >> 16) & 0xff;
-	green = (scene->ambient_color >> 8) & 0xff;
-	blue = (scene->ambient_color) & 0xff;
+	red = scene->ambient_color.red;
+	green = scene->ambient_color.green;
+	blue = scene->ambient_color.blue;
 	info_light(scene->light);
 	printf("[AMBIENT]\n");
 	printf("\tratio : %3.4f\n", scene->ambient_ratio);

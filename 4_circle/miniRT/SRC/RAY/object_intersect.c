@@ -6,7 +6,7 @@
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/07/26 13:47:27 by dkim2             #+#    #+#             */
-/*   Updated: 2022/07/31 22:58:02 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/08/02 15:06:06 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,7 +50,7 @@ static double	intersect_plane(t_vec3 ray, \
 	dist = vec3_dot(obj_org, obj->normal) / vec3_dot(ray, obj->normal);
 	if (dist <= 0)
 		return (NAN);
-	*pcolor = obj->color;
+	*pcolor = color_to_hex(obj->color);
 	return (dist);
 }
 
@@ -68,7 +68,7 @@ static double	intersect_sphere(t_vec3 ray, \
 					vec3_dot(obj_org, obj_org) - pow(obj->radius, 2));
 	if (distance == NAN)
 		return (NAN);
-	*pcolor = obj->color;
+	*pcolor = color_to_hex(obj->color);
 	return (distance);
 }
 

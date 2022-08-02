@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ray.c                                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkim2 <dkim2@student.42seoul.kr>           +#+  +:+       +#+        */
+/*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/07/06 08:08:24 by dkim2             #+#    #+#             */
-/*   Updated: 2022/08/02 02:14:15 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/08/02 15:15:32 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,75 +19,24 @@
 #include <time.h>
 #include <math.h>
 
-static unsigned int secondary_ray_cast(t_mlx *mlx, t_vec3 intersection, t_object_base *obj, int print)
+// attenuation 희석
+static t_color intensity_attenuation(t_color color, t_vec3 pos1, t_vec3 pos2)
 {
-	unsigned int	hex;
-	double			diffuse;
-	t_color			color;
-	t_vec3			normal;
-	t_vec3			ray;
+	const int	unit = 100;
+	double		dist;
+	double		a[3];
+	double		attenuation;
 
-	normal = vec3_normalize(get_normal_vector(obj, intersection, mlx->scene->cam->pos));
-	ray = vec3_normalize(vec3_subtract(mlx->scene->light->org, intersection));
-	if (print)
-	{
-		printf("\n\tintersection : [%f %f %f]", intersection.x, intersection.y, intersection.z);
-		printf("\n\tobj->org : [%f %f %f]", obj->org.x, obj->org.y, obj->org.z);
-		printf("\n\tnormal : [%f %f %f]", normal.x, normal.y, normal.z);
-		printf("\n\tray : [%f %f %f]", ray.x, ray.y, ray.z);
-		t_vec3 light = vec3_subtract(mlx->scene->light->org, intersection);
-		printf("\n\trelative light : [%f %f %f], ", light.x, light.y, light.z);
-	}
-	color = hex_color(obj->color);
-	intersection = vec3_add(intersection, vec3_scale(normal, 0.01));
+	a[0] = 1;
+	a[1] = 1;
+	a[2] = 0;
 
-
-	t_object_base	*target_obj;
-	double			dist[2];
-
-	dist[0] = INFINITY;
-	target_obj = mlx->scene->obj;
-	while (target_obj)
-	{
-		dist[1] = object_intersect(ray, target_obj, &hex, intersection);
-		if ((dist[1] != NAN) && (dist[1] < dist[0]))
-			dist[0] = dist[1];
-		target_obj = target_obj->next;
-	}
-	
-	if (print)
-	{
-		printf("\n\tdist : %f ", dist[0]);
-		printf("\t\033[38;2;%d;%d;%dmoriginal color\033[0m", color.red, color.green, color.blue);
-		printf(" : r: %d g: %d b: %d\n", color.red, color.green, color.blue);
-	}
-	diffuse = vec3_dot(ray, normal) * mlx->scene->light->bright;
-	if ((isnan(dist[0]) || dist[0] >  vec3_l2norm(vec3_subtract(mlx->scene->light->org, intersection))) && diffuse > 0)
-	{
-		double to_light = vec3_l2norm(vec3_subtract(mlx->scene->light->org, intersection));
-		const int unit = 10;
-		if (to_light >= unit)
-			diffuse /= (to_light * to_light / (unit * unit));
-		color = color_add(color_scale(color, diffuse), color_scale(color, mlx->scene->ambient_ratio));
-		if (print)
-		{
-			printf("diffuse : %f", diffuse);
-			printf("\t\033[38;2;%d;%d;%dmcolor\033[0m", color.red, color.green, color.blue);
-			printf(" : r: %d g: %d b: %d\n", color.red, color.green, color.blue);
-		}
-		return (color_to_hex(color));
-	}
-	color = color_scale(color, mlx->scene->ambient_ratio);
-	if (print)
-	{
-		printf("ambient");
-		printf("\t\033[38;2;%d;%d;%dmcolor\033[0m", color.red, color.green, color.blue);
-		printf(" : r: %d g: %d b: %d\n", color.red, color.green, color.blue);
-	}
-	return (color_to_hex(color));
+	dist = vec3_l2norm(vec3_subtract(pos1, pos2)) / unit;
+	attenuation = fmin(1, 1 / (a[0] + a[1] * dist + a[2] * dist * dist));
+	return (color_scale(color, attenuation));
 }
 
-unsigned int	single_ray_cast(t_mlx *mlx, t_vec3 ray, t_vec3 offset, int print)
+unsigned int	single_ray_cast(t_mlx *mlx, t_vec3 ray, t_vec3 offset)
 {
 	t_vec3			dir;
 	t_object_base	*target_obj;
@@ -112,27 +61,14 @@ unsigned int	single_ray_cast(t_mlx *mlx, t_vec3 ray, t_vec3 offset, int print)
 		target_obj = target_obj->next;
 	}
 	if (intersect_obj == NULL)
-	{
-		if (print)
-			printf("background");
 		return (BACKGROUND);
-	}
 	else
 	{
-		if (print)
-		{
-			if (intersect_obj->obj_type == E_CYLINDER)
-				printf(" type : CYLINDER ");
-			if (intersect_obj->obj_type == E_SPHERE)
-				printf(" type : SPHERE ");
-			if (intersect_obj->obj_type == E_PLANE)
-				printf(" type : PLANE ");
-			printf("\n\tray : [%f %f %f]", ray.x, ray.y, ray.z);
-			printf("intersect!");
-		}
 		t_vec3	intersect;
+		t_color c;
 		intersect = vec3_scale(ray, distance[0]);
-		return (secondary_ray_cast(mlx, intersect, intersect_obj, print));
+		c = phong_reflection(mlx, intersect_obj, intersect, mlx->scene->cam->pos);
+		return (color_to_hex(intensity_attenuation(c, intersect, mlx->scene->cam->pos)));
 	}
 }
 
@@ -158,7 +94,7 @@ void	ray_cast(t_mlx *mlx)
 		while (x < mlx->width)
 		{
 			ray = create_vec3((int)(x - mlx->width / 2), (int)(y - mlx->height / 2), d);
-			color = single_ray_cast(mlx, vec3_normalize(ray), mlx->scene->cam->pos, 0);
+			color = single_ray_cast(mlx, vec3_normalize(ray), mlx->scene->cam->pos);
 			ft_mlx_set_pixel_color(mlx->image, x, y, color);
 			x++;
 		}
