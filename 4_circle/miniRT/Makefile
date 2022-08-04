@@ -1,69 +1,91 @@
-# **************************************************************************** #
-#                                                                              #
-#                                                         :::      ::::::::    #
-#    Makefile                                           :+:      :+:    :+:    #
-#                                                     +:+ +:+         +:+      #
-#    By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+         #
-#                                                 +#+#+#+#+#+   +#+            #
-#    Created: 2022/07/06 19:49:19 by dkim2             #+#    #+#              #
-#    Updated: 2022/08/02 14:20:05 by dkim2            ###   ########.fr        #
-#                                                                              #
-# **************************************************************************** #
+NAME			= miniRT
 
-.SUFFIXES: .c .o
+CC				= gcc
+CFLAGS			= -Wall -Werror -Wextra 
+# -g -fsanitize=address
 
-UNAME_S = ${shell uname -s}
-
-CC = cc
-CFLAGS = -Wall -Werror -Wextra
-RM = rm -f
-
-NAME = miniRT
 LIBS = ./LIBFT/libft.a
 LIBV = ./Libft_vector/libvector.a
 
-OBJ_FILES = COLOR/color.o \
-			MLX/mlx_event.o MLX/mlx_part.o\
-			PARSE/camera.o PARSE/light.o PARSE/object.o PARSE/read_file.o \
-			RAY/ray.o RAY/object_intersect.o RAY/cylinder_intersection.o RAY/get_normal_vector.o RAY/reflection.o\
-			SCENE/print_scene.o SCENE/print_scene2.o SCENE/scene_utils.o SCENE/scene1.o SCENE/scene2.o \
-			main.o 
+INCS_DIR		= 	-I ./LIBFT \
+					-I ./mlx \
+					-I ./Libft_vector \
+					-I ./mlx_hook \
+					-I ./print_info \
+					-I ./scene \
+					-I ./color \
+					-I ./ray_cast
 
-OBJS = ${addprefix SRC/, ${OBJ_FILES}}
+SRCS_DIR		= 	./ \
+					./SRC \
+					./ray_cast \
+					./color \
+					./print_info \
+					./mlx_hook \
+					./scene
 
-SRCS = ${OBJS:.o = .c}
+SRCS			= 	main.c \
+					\
+					ray.c \
+					object_intersect.c \
+					cylinder_intersect.c \
+					get_normal_vector.c \
+					ray.c \
+					reflection.c \
+					\
+					color.c \
+					\
+					print_scene.c \
+					print_scene2.c \
+					\
+					mlx_event.c \
+					mlx_part.c \
+					\
+					camera.c \
+					case_object.c \
+					light.c \
+					parsing_utils.c \
+					read_file.c \
+					scene1.c \
+					scene2.c \
 
-all : ${NAME}
 
+OBJS_DIR		= ./OBJS
+OBJS			= $(addprefix $(OBJS_DIR)/, $(notdir $(SRCS:.c=.o)))
+vpath %.c $(SRCS_DIR)
+
+RM				= rm -f
+
+
+all: $(NAME)
+
+$(NAME): $(OBJS) $(LIBS) $(LIBV)
+	$(CC) $(CFLAGS) -Lmlx -lmlx -framework OpenGL -framework AppKit -lm  $^ -o $@
+
+$(OBJS_DIR)/%.o: %.c | $(OBJS_DIR)
+	$(CC) $(CFLAGS) $(INCS_DIR) -c $^ -o $@
+
+$(OBJS_DIR):
+	@mkdir -p $@
+
+# libft
+$(LIBS):
+	$(MAKE) -C ./LIBFT all
+${LIBV} :
+	@make -C ./Libft_vector all
+
+# clean, fclean, re
 clean :
 	@make -C ./LIBFT clean
 	@make -C ./Libft_vector clean
-	${RM} ${OBJS}
+	$(RM) -r $(OBJS_DIR)
 
 fclean : clean
 	@make -C ./LIBFT fclean
 	@make -C ./Libft_vector fclean
 	${RM} ${NAME}
 
-re : fclean all
+re: fclean all
 
-.PHONY : all clean fclean re
 
-${NAME} : ${OBJS} ${LIBS} ${LIBV}
-ifeq (${UNAME_S},Linux)
-	${CC} ${OBJS} ${LIBS} ${LIBV} -Lmlx_linux -lmlx_Linux -L/usr/lib -Imlx_linux -lXext -lX11 -lm -lz -o ${NAME}
-else
-	${CC} ${OBJS} ${LIBS} ${LIBV} -Lmlx -lmlx -framework OpenGL -framework AppKit -lm -o ${NAME}
-endif
-
-${LIBS} :
-	@make -C ./LIBFT all
-${LIBV} :
-	@make -C ./Libft_vector all
-
-.c.o :
-ifeq (${UNAME_S},Linux)
-	${CC} ${CFLAGS} -I/usr/include -Imlx_linux -O3 -c $< -o $@
-else
-	${CC} ${CFLAGS} -Imlx -c $< -o $@
-endif
+.PHONY: all, $(NAME), clean, fclean, re

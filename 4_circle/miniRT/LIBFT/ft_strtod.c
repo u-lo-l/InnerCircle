@@ -65,7 +65,7 @@ static char	**preprocess(const char *str, int *minus)
 	return (num);
 }
 
-int	ft_strtod(const char *str, double *res)
+int	ft_strtod(const char *str, double *out_res)
 {
 	char	**num;
 	int		minus;
@@ -88,7 +88,7 @@ int	ft_strtod(const char *str, double *res)
 		free_strset(num);
 		return (0);
 	}
-	*res = int_part + (1 - minus) * frac_part - minus * frac_part;
+	*out_res = int_part + (1 - minus) * frac_part - minus * frac_part;
 	free_strset(num);
 	return (1);
 }
