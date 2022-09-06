@@ -6,7 +6,7 @@
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/07/12 22:54:46 by dkim2             #+#    #+#             */
-/*   Updated: 2022/07/22 19:41:38 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/09/06 18:27:33 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,11 +19,11 @@ void display(const T & a)
 	std::cout << "<" << a << ">" << std::endl;
 }
 
-// template<typename T>
-// void double_element( T & a )
-// {
-// 	a = a + a;
-// }
+template<typename T>
+void double_element( T & a )
+{
+	a = a + a;
+}
 
 // int main()
 // {
@@ -64,6 +64,11 @@ private:
 public:
 	Awesome( void ) : _n(42) { return;};
 	int get( void ) const {return this->_n;};
+	Awesome & operator+( const Awesome & A)
+	{
+		_n = _n + A.get();
+		return (*this);
+	}
 };
 
 std::ostream& operator<<(std::ostream& out, Awesome const& rhs) {
@@ -80,10 +85,11 @@ void    print(const T & x) {
 // main.cpp 
 
 int main() {
-	int tab[]= {0,1,2,3,4};
+	// int tab[]= {0,1,2,3,4};
 	Awesome tab2[5];
 	
 	// print is used here without instantiation. invalid
-	iter(tab, 5, print);
+	iter(tab2, 5, print);
+	iter(tab2, 5, double_element);
 	iter(tab2, 5, print);
 }
