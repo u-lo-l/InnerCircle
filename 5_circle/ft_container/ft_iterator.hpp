@@ -6,7 +6,7 @@
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/09/02 16:42:46 by dkim2             #+#    #+#             */
-/*   Updated: 2022/09/03 20:49:14 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/09/07 02:51:23 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,7 +35,6 @@
 			- back_inserter()
 			- front_inserter()
 			- inserter()
-			- make_move_iterator()
 	Refernce : https://cplusplus.com/reference/iterator/
 */
 namespace ft
@@ -108,7 +107,7 @@ namespace ft
 		typename iterator_type current;
 	public :
 		// Member functions
-		reverse_iterator() : current() {}
+		reverse_itñerator() : current() {}
 		explicit reverse_iterator(iterator_type it) : current(it) {}
 		template <class Iter>
 		reverse_iterator (const reverse_iterator<Iter> & rev_it) : current(rev_it.base()) {}
@@ -267,22 +266,22 @@ namespace ft
 	struct random_access_iterator_tag : public bidirectional_iterator_tag{};
 	
 	// // 5. Iterator operations
-	// template <class InputIterator, class Distance>
-	// void advance (InputIterator& it, Distance n)
-	// {
-	// 	for (int i = 0 ; i < n ; i++)
-	// 		it++;
-	// }
+	template <class InputIterator, class Distance>
+	void advance (InputIterator& it, Distance n)
+	{
+		for (int i = 0 ; i < n ; i++)
+			it++;
+	}
 
-	// template<class InputIterator>
-	// typename iterator_traits<InputIterator>::difference_type
-	// distance (InputIterator first, InputIterator last)
-	// {
-	// 	typename ft::iterator_traits<InputIterator>::difference_type n = 0 ;
-	// 	while (first + n < last)
-	// 		n++;
-	// 	return (n);
-	// }
+	template<class InputIterator>
+	typename iterator_traits<InputIterator>::difference_type
+	distance (InputIterator first, InputIterator last)
+	{
+		typename ft::iterator_traits<InputIterator>::difference_type n = 0 ;
+		while (first + n < last)
+			n++;
+		return (n);
+	}
 	// // 6. iterator generators
 	// template <class Container>
 	// back_insert_iterator<Container> back_inserter (Container& x)
