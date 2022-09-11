@@ -3,14 +3,15 @@
 /*                                                        :::      ::::::::   */
 /*   ft_vector.hpp                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
+/*   By: dkim2 <dkim2@student.42seoul.kr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/09/06 16:16:00 by dkim2             #+#    #+#             */
-/*   Updated: 2022/09/07 04:17:40 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/09/11 21:11:49 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include <memory> // for allocator
+#include "ft_vector_iterator.hpp"
 
 /*
 	ft_vector.hpp contains these followings
@@ -79,12 +80,155 @@ namespace ft
 	{
 	public :
 		// A. Member Type
-		// typedef T											value_type;
-		// typedef Alloc										allocator_type;
-		// typedef typename allocator_type::reference			reference;
-		// typedef typename allocator_type::const_reference	const_reference;
-		// typedef typename allocator_type::pointer			pointer;
-		// typedef typename allocator_type::const_pointer		const_pointer;
+		typedef T											value_type;
+		typedef Alloc										allocator_type;
+		typedef typename allocator_type::reference			reference;
+		typedef typename allocator_type::const_reference	const_reference;
+		typedef ft::vectorIterator<T> 						iterator;	
+		typedef ft::vectorIterator<const T> 				const_iterator;	
+		typedef typename allocator_type::size_type			size_type;
+		typedef typename allocator_type::difference_type	difference_type;
+		typedef typename allocator_type::pointer			pointer;
+		typedef typename allocator_type::const_pointer		const_pointer;
+		typedef ft::reverse_iterator<iterator> 				reverse_iterator;	
+		typedef ft::reverse_iterator<const_iterator> 		const_reverse_iterator;	
+	
+	private :
+		allocator_type	_allocator_object;
+		pointer			_start;
+		pointer			_end;
+		size_type		_size;
+		size_type		_capacity;
+	
+	public :
+		// B. Member Functions
+		// default constructor
+		explicit vector (const allocator_type & alloc = allocator_type())
+		: _allocator_object(alloc), _start(NULL), _end(NULL), _size(0), _capacity(0) {}
+		// fill constructor
+		explicit vector (size_type n,
+						const value_type & val = value_type(),
+						const allocator_type & alloc = allocator_type())
+		: _allocator_object(alloc), _size(0). _capacity(n)
+		{
+			this->_start = this->_allocator_object.allocate(n);
+			this->_end = this->_start;
+			while (this->_size++ < this->_capacity)
+				this->_allocator_object.construct((this->_end)++, val);
+		}
+		// range constructor
+		template <class InputIterator>
+		vector (InputIterator first, InputIterator last,
+				const allocator_type & alloc = allocator_type())
+		: _allocator_object(alloc), _size(0);
+		{
+			this->_capacity = ft::distance(first, last);
+			this->_start = this->_allocator_object().allocate(n);
+			this->_start = this->_end;
+			while (this->_size++ < this->_capacity)
+				this->_allocator_object.construct((this->_end)++, *(first++));
+		}
+		// copy constructor
+		vector (const vector & x)
+		: _allocator_object(alloc), _size(0), _capacity(x._capacity)
+		{
+			this->_start = this->_allocator_object.allocate(this->_capacity);
+			this->end = this->_start;
+			iterator	it = x._start;
+			while (this->_size++ < this->_capacity)
+				this->_allocator_object.construct((this->_end)++, *(it++));
+		}
+		// destructor
+		~vector()
+		{
+			// not yet
+			// destroy all elements and deallocates all storage
+		}
 		
-	};
-}
+		vector & operator= (const vector & x)
+		{
+			if (this == &x)
+				return (*this);
+			/*
+				delete current data here
+			*/
+			return (*this);
+		}
+		// iterators
+		iterator begin() { return (iterator(this->_start)); }
+		const_iterator begin() const { return (const_iterator(this->_start)); }
+		iterator end() { return (iterator(this->_end)); }
+		const_iterator end() const { return (const_iterator(this->_end)); }
+
+		reverse_iterator begin() { return (iterator(this->end)); }
+		const_reverse_iterator begin() const { return (const_iterator(this->end)); }
+		reverse_iterator end() { return (iterator(this->_start)); }
+		const_reverse_iterator end() const { return (const_iterator(this->_start)); }
+		// Capacity
+		size_type size() const { return (this->_size);}
+		size_type max_size() const { return (this->_allocator_object.max_size()); }
+		void resize(size_type n, value_type val = value_type());
+		size_type capacity() const { return (this->_capacity); }
+		bool empty() const { return (!size);}
+		/*
+			reserve()
+			request a change in capacity
+			if n > this->_capacity : reallocate it's storage capacity to n
+		*/
+		void reserve(size_type n)
+		{
+			if (n <= this->_capacity)
+				return ;
+			pointer new_start = this->_allocator_object.allocate(n);
+			pointer new_end = new_start;	
+		}
+		// Element access
+		reference operator[](size_type n) {return (*(this->_base + n)); }
+		const_reference operator[](size_type n) const { return (*(this->_base + n)); }
+		reference at(size_type n);
+		const_reference at(size_type n) const;
+		reference front();
+		const_reference front() const;
+		reference back();
+		const_reference back() const;
+		// Modifiers
+		template <class InputIterator>
+		void assign(InputIterator first, InputIterator last);
+		void assign(size_type n, const value_type & val);
+		
+		void push_back(const value_type & val);
+		
+		void pop_back();
+		
+		iterator insert(iterator position, const value_type & val);
+		void insert(iterator position, size_type n, const value_type & val);
+		template <class InputIterator>
+		void insert(iterator position, InputIterator first, Iterator last);
+		
+		Iterator erase(iterator position);
+		iterator erase(iterator first, iterator last);
+		
+		void swap(vector & x);
+		
+		void clear();
+		// Allocator
+		allocator_type get_allocator() const;
+
+		// C. Non-member Functions
+		friend bool operator==(vector<T, Alloc> & lhs, vector<T, Alloc> & rhs)
+		{ return (); }
+		friend bool operator!=(vector<T, Alloc> & lhs, vector<T, Alloc> & rhs);
+		{ return (); }
+		friend bool operator>=(vector<T, Alloc> & lhs, vector<T, Alloc> & rhs);
+		{ return (); }
+		friend bool operator>(vector<T, Alloc> & lhs, vector<T, Alloc> & rhs);
+		{ return (); }
+		friend bool operator<=(vector<T, Alloc> & lhs, vector<T, Alloc> & rhs);
+		{ return (); }
+		friend bool operator<(vector<T, Alloc> & lhs, vector<T, Alloc> & rhs);
+		{ return (); }
+		friend void swap(vector<T, Alloc> & x, vector<T, Alloc> & y);
+		{ x.swap(y); }
+	}; // class vector
+
+} // namespace_ft

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_iterator.hpp                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
+/*   By: dkim2 <dkim2@student.42seoul.kr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/09/02 16:42:46 by dkim2             #+#    #+#             */
-/*   Updated: 2022/09/07 02:51:23 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/09/11 02:36:07 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,9 +39,19 @@
 */
 namespace ft
 {
+	// 4. iterator_tags
+	struct input_iterator_tag{};
+	struct output_iterator_tag{};
+	struct forward_iterator_tag : public input_iterator_tag{};
+	struct bidirectional_iterator_tag : public forward_iterator_tag{};
+	struct random_access_iterator_tag : public bidirectional_iterator_tag{};
+	
 	// 1. Iterator Class
-	template <class Category, class T, class Distance = ptrdiff_t,
-			class Pointer = T*, class Reference = T&>
+	template <class Category, 
+				class T,
+				class Distance = ptrdiff_t,
+				class Pointer = T*,
+				class Reference = T&>
 	struct iterator {
 		typedef	T			value_type;
 		typedef	Distance	difference_type;
@@ -89,11 +99,11 @@ namespace ft
 			iterator iterates throngh a range.
 	*/
 	template <class Iterator>
-	class reverse_iterator : public iterator<iterator_traits<Iterator>::iterator_category,
-											iterator_traits<Iterator>::value_type,
-											iterator_traits<Iterator>::difference_type,
-											iterator_traits<Iterator>::pointer,
-											iterator_traits<Iterator>::reference>
+	class reverse_iterator : public iterator<typename iterator_traits<Iterator>::iterator_category,
+											typename iterator_traits<Iterator>::value_type,
+											typename iterator_traits<Iterator>::difference_type,
+											typename iterator_traits<Iterator>::pointer,
+											typename iterator_traits<Iterator>::reference>
 	{
 	public :
 		// Member Types
@@ -104,10 +114,10 @@ namespace ft
 		typedef typename iterator_traits<Iterator>::reference			reference;
 		typedef typename iterator_traits<Iterator>::pointer				pointer;
 	protected :
-		typename iterator_type current;
+		iterator_type current;
 	public :
 		// Member functions
-		reverse_itñerator() : current() {}
+		reverse_iterator() : current() {}
 		explicit reverse_iterator(iterator_type it) : current(it) {}
 		template <class Iter>
 		reverse_iterator (const reverse_iterator<Iter> & rev_it) : current(rev_it.base()) {}
@@ -128,7 +138,7 @@ namespace ft
 		*/
 		value_type operator*() const
 		{
-			typename iterator_type temp = this->current;
+			iterator_type temp = this->current;
 			temp--;
 			return (*temp);
 		}
@@ -161,7 +171,7 @@ namespace ft
 			return (*this);
 		}
 
-		reverse_iterator operator- () const
+		reverse_iterator operator- (difference_type n) const
 		{
 			return (reverse_iterator(this->current + n));
 		}
@@ -257,13 +267,6 @@ namespace ft
 	{
 		return (lhs.base() - rhs.base());
 	}
-
-	// 4. iterator_tags
-	struct input_iterator_tag{};
-	struct output_iterator_tag{};
-	struct forward_iterator_tag : public input_iterator_tag{};
-	struct bidirectional_iterator_tag : public forward_iterator_tag{};
-	struct random_access_iterator_tag : public bidirectional_iterator_tag{};
 	
 	// // 5. Iterator operations
 	template <class InputIterator, class Distance>
