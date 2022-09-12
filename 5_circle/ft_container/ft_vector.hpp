@@ -6,11 +6,12 @@
 /*   By: dkim2 <dkim2@student.42seoul.kr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/09/06 16:16:00 by dkim2             #+#    #+#             */
-/*   Updated: 2022/09/11 21:11:49 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/09/13 05:45:26 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include <memory> // for allocator
+#include <exception>
 #include "ft_vector_iterator.hpp"
 
 /*
@@ -183,17 +184,35 @@ namespace ft
 			pointer new_end = new_start;	
 		}
 		// Element access
-		reference operator[](size_type n) {return (*(this->_base + n)); }
-		const_reference operator[](size_type n) const { return (*(this->_base + n)); }
-		reference at(size_type n);
-		const_reference at(size_type n) const;
-		reference front();
-		const_reference front() const;
-		reference back();
-		const_reference back() const;
+		reference operator[](size_type n) {return (*(this->_start + n)); }
+		const_reference operator[](size_type n) const { return (*(this->_start + n)); }
+		reference at(size_type n)
+		{
+			// if n >= this->_size : throw out_of_range exception
+			if (n >= this->_size)
+				throw std::out_of_range("ft::vector : Out of range");
+			return (*(this->_start + n));
+		}
+		const_reference at(size_type n) const
+		{
+			if (n >= this->_size)
+				throw std::out_of_range("ft::vector : Out of range");
+			return (*(this->_start + n));
+		}
+		reference front() { return (*(this->_start)); }
+		const_reference front() const { return (*(this->_start)); }
+		reference back() { return (*(this->_end - 1)); }
+		const_reference back() const { return (*(this->_end - 1)); }
 		// Modifiers
 		template <class InputIterator>
-		void assign(InputIterator first, InputIterator last);
+		void assign(InputIterator first, InputIterator last)
+		{
+			this->clear();
+			this->_size = last - first;
+			*(this->_start) = *first;
+			this->_end = this->_start
+			while ()
+		}
 		void assign(size_type n, const value_type & val);
 		
 		void push_back(const value_type & val);
@@ -210,9 +229,14 @@ namespace ft
 		
 		void swap(vector & x);
 		
-		void clear();
+		void clear()
+		{
+			while (this->_start < this->_end)
+				this->_allocator_object.destroy(this->_end--);
+			this->_size = 0;
+		}
 		// Allocator
-		allocator_type get_allocator() const;
+		allocator_type get_allocator() const { return (this->_allocator_object); }
 
 		// C. Non-member Functions
 		friend bool operator==(vector<T, Alloc> & lhs, vector<T, Alloc> & rhs)
