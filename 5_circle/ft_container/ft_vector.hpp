@@ -6,7 +6,7 @@
 /*   By: dkim2 <dkim2@student.42seoul.kr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/09/06 16:16:00 by dkim2             #+#    #+#             */
-/*   Updated: 2022/09/13 05:45:26 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/09/15 17:26:46 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -205,14 +205,7 @@ namespace ft
 		const_reference back() const { return (*(this->_end - 1)); }
 		// Modifiers
 		template <class InputIterator>
-		void assign(InputIterator first, InputIterator last)
-		{
-			this->clear();
-			this->_size = last - first;
-			*(this->_start) = *first;
-			this->_end = this->_start
-			while ()
-		}
+		void assign(InputIterator first, InputIterator last);
 		void assign(size_type n, const value_type & val);
 		
 		void push_back(const value_type & val);
