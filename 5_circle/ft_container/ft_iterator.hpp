@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_iterator.hpp                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkim2 <dkim2@student.42seoul.kr>           +#+  +:+       +#+        */
+/*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/09/02 16:42:46 by dkim2             #+#    #+#             */
-/*   Updated: 2022/09/11 02:36:07 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/09/18 17:39:35 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -285,15 +285,6 @@ namespace ft
 			n++;
 		return (n);
 	}
-	// // 6. iterator generators
-	// template <class Container>
-	// back_insert_iterator<Container> back_inserter (Container& x)
-	// {
-		
-	// }
-	// front_inserter();
-	// inserter();
-	// make_move_iterator();
 }
 
-#endif
+#endif // FT_ITERATOR_HPP

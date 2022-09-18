@@ -1,6 +1,13 @@
 #include <iostream>
+#include "ft_vector.hpp"
 #include "ft_iterator.hpp"
 #include "ft_vector_iterator.hpp"
+#include "ft_is_integral.hpp"
+#include "ft_enable_if.hpp"
+
+void is_integral_test();
+
+void enable_if_test();
 
 int main()
 {
@@ -17,4 +24,49 @@ int main()
 
 	delete ptr1;
 	delete ptr2;
+
+	// is_integral_test();
+	// enable_if_test();
+}
+
+void is_integral_test()
+{
+	std::cout << std::boolalpha;
+	std::cout << "\033[3m" << "For fundamental integral types" << "\033[0m" << std::endl;
+	std::cout << "bool : " << ft::is_integral<bool>::value << std::endl;
+	std::cout << "char : " << ft::is_integral<char>::value << std::endl;
+	std::cout << "wchar_t : " << ft::is_integral<wchar_t>::value << std::endl;
+	std::cout << "signed char : " << ft::is_integral<signed char>::value << std::endl;
+	std::cout << "short int : " << ft::is_integral<short int>::value << std::endl;
+	std::cout << "int : " << ft::is_integral<int>::value << std::endl;
+	std::cout << "long int : " << ft::is_integral<long int>::value << std::endl;
+	std::cout << "long long int : " << ft::is_integral<long long int>::value << std::endl;
+	std::cout << "unsigned char : " << ft::is_integral<unsigned char>::value << std::endl;
+	std::cout << "unsigned short int: " << ft::is_integral<unsigned short int>::value << std::endl;
+	std::cout << "unsigned int : " << ft::is_integral<unsigned int>::value << std::endl;
+	std::cout << "unsigned long int : " << ft::is_integral<unsigned long int>::value << std::endl;
+	std::cout << "unsigned long long int : " << ft::is_integral<unsigned long long int>::value << std::endl;
+	std::cout << std::endl;
+	std::cout << "\033[3m" << "For non integral types" << "\033[0m" << std::endl;
+	std::cout << "float : " << ft::is_integral<float>::value << std::endl;
+	std::cout << "double : " << ft::is_integral<double>::value << std::endl;
+	std::cout << std::noboolalpha;
+}
+
+template <class T>
+typename ft::enable_if<ft::is_integral<T>::value,bool>::type
+is_odd (T i) {return bool(i%2);}
+
+// 2. the second template argument is only valid if T is an integral type:
+template < class T,
+			class = typename ft::enable_if<ft::is_integral<T>::value>::type>
+bool is_even (T i) {return !bool(i%2);}
+
+void enable_if_test()
+{
+	short int i = 1;	// code does not compile if type of i is not integral
+
+	std::cout << std::boolalpha;
+	std::cout << "i is odd: " << is_odd(i) << std::endl;
+	std::cout << "i is even: " << is_even(i) << std::endl;
 }

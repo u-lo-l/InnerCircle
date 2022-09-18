@@ -3,16 +3,22 @@
 /*                                                        :::      ::::::::   */
 /*   ft_vector.hpp                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkim2 <dkim2@student.42seoul.kr>           +#+  +:+       +#+        */
+/*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/09/06 16:16:00 by dkim2             #+#    #+#             */
-/*   Updated: 2022/09/15 17:26:46 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/09/18 17:47:30 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <memory> // for allocator
-#include <exception>
-#include "ft_vector_iterator.hpp"
+#ifndef FT_VECTOR_HPP
+# define FT_VECTOR_HPP
+# include <memory> // for allocator
+# include <exception>
+# include "ft_vector_iterator.hpp"
+# include "ft_enable_if.hpp"
+# include "ft_is_integral.hpp"
+# include "ft_lexicographical_compare.hpp"
+# include "ft_equal.hpp"
 
 /*
 	ft_vector.hpp contains these followings
@@ -76,7 +82,7 @@ namespace ft
 			- (relational operators)
 			- swap()
 	*/
-	template <class T, class Alloc = std::allocator<T> >
+	template < class T, class Alloc = std::allocator<T> >
 	class vector
 	{
 	public :
@@ -110,7 +116,7 @@ namespace ft
 		explicit vector (size_type n,
 						const value_type & val = value_type(),
 						const allocator_type & alloc = allocator_type())
-		: _allocator_object(alloc), _size(0). _capacity(n)
+		: _allocator_object(alloc), _size(0), _capacity(n)
 		{
 			this->_start = this->_allocator_object.allocate(n);
 			this->_end = this->_start;
@@ -121,17 +127,17 @@ namespace ft
 		template <class InputIterator>
 		vector (InputIterator first, InputIterator last,
 				const allocator_type & alloc = allocator_type())
-		: _allocator_object(alloc), _size(0);
+		: _allocator_object(alloc), _size(0)
 		{
 			this->_capacity = ft::distance(first, last);
-			this->_start = this->_allocator_object().allocate(n);
+			this->_start = this->_allocator_object().allocate(this->_capacity);
 			this->_start = this->_end;
 			while (this->_size++ < this->_capacity)
 				this->_allocator_object.construct((this->_end)++, *(first++));
 		}
 		// copy constructor
 		vector (const vector & x)
-		: _allocator_object(alloc), _size(0), _capacity(x._capacity)
+		: _allocator_object(Alloc()), _size(0), _capacity(x._capacity)
 		{
 			this->_start = this->_allocator_object.allocate(this->_capacity);
 			this->end = this->_start;
@@ -155,22 +161,26 @@ namespace ft
 			*/
 			return (*this);
 		}
+		
+		
 		// iterators
 		iterator begin() { return (iterator(this->_start)); }
 		const_iterator begin() const { return (const_iterator(this->_start)); }
 		iterator end() { return (iterator(this->_end)); }
 		const_iterator end() const { return (const_iterator(this->_end)); }
 
-		reverse_iterator begin() { return (iterator(this->end)); }
-		const_reverse_iterator begin() const { return (const_iterator(this->end)); }
-		reverse_iterator end() { return (iterator(this->_start)); }
-		const_reverse_iterator end() const { return (const_iterator(this->_start)); }
+		reverse_iterator rbegin() { return (iterator(this->end)); }
+		const_reverse_iterator rbegin() const { return (const_iterator(this->end)); }
+		reverse_iterator rend() { return (iterator(this->_start)); }
+		const_reverse_iterator rend() const { return (const_iterator(this->_start)); }
+		
+		
 		// Capacity
 		size_type size() const { return (this->_size);}
 		size_type max_size() const { return (this->_allocator_object.max_size()); }
 		void resize(size_type n, value_type val = value_type());
 		size_type capacity() const { return (this->_capacity); }
-		bool empty() const { return (!size);}
+		bool empty() const { return (static_cast<bool>(!this->_size));}
 		/*
 			reserve()
 			request a change in capacity
@@ -183,6 +193,8 @@ namespace ft
 			pointer new_start = this->_allocator_object.allocate(n);
 			pointer new_end = new_start;	
 		}
+		
+		
 		// Element access
 		reference operator[](size_type n) {return (*(this->_start + n)); }
 		const_reference operator[](size_type n) const { return (*(this->_start + n)); }
@@ -203,9 +215,29 @@ namespace ft
 		const_reference front() const { return (*(this->_start)); }
 		reference back() { return (*(this->_end - 1)); }
 		const_reference back() const { return (*(this->_end - 1)); }
+
+
 		// Modifiers
+		/*
+			assign : Assigns new contents to the vector, replacing its cuurent contents and modifying its size
+			 ☆ This causes an automatic reallocation of the storage if the size of new vector surpassess the current capacity.
+		*/
 		template <class InputIterator>
-		void assign(InputIterator first, InputIterator last);
+		void assign(InputIterator first, InputIterator last)
+		{
+			difference_type new_size = ft::distance(first, last);
+			if (new_size <= this->_capacity)
+			{
+				this->_end = this->_start;
+				for ( _size = 0 ; _size < new_size ; _size++)
+					this->_allocator_object.construct(this->_end++, *(first++));
+			}
+			else
+			{
+				this->_allocator_object.deallocate(this->_first, this->_size);
+				this->_first;
+			}
+		}
 		void assign(size_type n, const value_type & val);
 		
 		void push_back(const value_type & val);
@@ -215,37 +247,64 @@ namespace ft
 		iterator insert(iterator position, const value_type & val);
 		void insert(iterator position, size_type n, const value_type & val);
 		template <class InputIterator>
-		void insert(iterator position, InputIterator first, Iterator last);
+		void insert(iterator position, InputIterator first, iterator last);
 		
-		Iterator erase(iterator position);
+		iterator erase(iterator position);
 		iterator erase(iterator first, iterator last);
 		
 		void swap(vector & x);
 		
+		/*
+			removes all elements from vector. leaving the container with size of 0
+			☆ reallocation is NOT guarenteed
+		*/
 		void clear()
 		{
 			while (this->_start < this->_end)
 				this->_allocator_object.destroy(this->_end--);
 			this->_size = 0;
 		}
+
 		// Allocator
-		allocator_type get_allocator() const { return (this->_allocator_object); }
+		allocator_type get_allocator() const
+		{
+			return (this->_allocator_object);
+		}
 
 		// C. Non-member Functions
-		friend bool operator==(vector<T, Alloc> & lhs, vector<T, Alloc> & rhs)
-		{ return (); }
-		friend bool operator!=(vector<T, Alloc> & lhs, vector<T, Alloc> & rhs);
-		{ return (); }
-		friend bool operator>=(vector<T, Alloc> & lhs, vector<T, Alloc> & rhs);
-		{ return (); }
-		friend bool operator>(vector<T, Alloc> & lhs, vector<T, Alloc> & rhs);
-		{ return (); }
-		friend bool operator<=(vector<T, Alloc> & lhs, vector<T, Alloc> & rhs);
-		{ return (); }
-		friend bool operator<(vector<T, Alloc> & lhs, vector<T, Alloc> & rhs);
-		{ return (); }
-		friend void swap(vector<T, Alloc> & x, vector<T, Alloc> & y);
-		{ x.swap(y); }
+
+		friend bool operator==(ft::vector<T, Alloc> & lhs, ft::vector<T, Alloc> & rhs)
+		{
+			if (lhs.size() != rhs.size())
+				return (false);
+			return (ft::equal(lhs.begin(), lhs.end(), rhs.begin()));
+		}
+		friend bool operator!=(ft::vector<T, Alloc> & lhs, ft::vector<T, Alloc> & rhs)
+		{
+			return ( !(lhs == rhs) );
+		}
+		friend bool operator<(ft::vector<T, Alloc> & lhs, ft::vector<T, Alloc> & rhs)
+		{
+			return (ft::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end()));
+		}
+		friend bool operator<=(ft::vector<T, Alloc> & lhs, ft::vector<T, Alloc> & rhs)
+		{
+			return ( !(rhs < lhs) );
+		}
+		friend bool operator>(ft::vector<T, Alloc> & lhs, ft::vector<T, Alloc> & rhs)
+		{
+			return ( rhs < lhs );
+		}
+		friend bool operator>=(ft::vector<T, Alloc> & lhs, ft::vector<T, Alloc> & rhs)
+		{
+			return ( !(lhs < rhs) );
+		}
+		friend void swap(ft::vector<T, Alloc> & x, ft::vector<T, Alloc> & y)
+		{
+			x.swap(y);
+		}
 	}; // class vector
 
 } // namespace_ft
+
+#endif // FT_VECTOR_HPP

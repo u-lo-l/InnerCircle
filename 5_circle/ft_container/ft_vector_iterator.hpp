@@ -3,26 +3,29 @@
 /*                                                        :::      ::::::::   */
 /*   ft_vector_iterator.hpp                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkim2 <dkim2@student.42seoul.kr>           +#+  +:+       +#+        */
+/*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/09/07 01:08:38 by dkim2             #+#    #+#             */
-/*   Updated: 2022/09/11 22:48:55 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/09/18 17:40:21 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "ft_iterator.hpp"
-#include <iostream>
+#ifndef FT_VECTOR_ITERATOR_HPP
+# define FT_VECTOR_ITERATOR_HPP
+# include "ft_iterator.hpp"
+# include <iostream>
 
 namespace ft
 {
-	template <class T, class Alloc = std::allocator<T> >
+	template < class T, class Alloc >
 	class vector;
 
 	template<class T>
 	class vectorIterator : public ft::iterator<ft::random_access_iterator_tag, T>
 	{
 	private:
-		template <class T, class Alloc = std::allocator<T>>	friend class vector;
+		template <class U, class Alloc>
+		friend class vector;
 		typedef typename ft::iterator<ft::random_access_iterator_tag, T> iterator_type;
 	public :
 		typedef typename iterator_type::difference_type		difference_type;
@@ -69,6 +72,9 @@ namespace ft
 		vectorIterator & operator[](difference_type n) { return (_base[n]); }
 		const vectorIterator & operator[](difference_type n) const { return (_base[n]); }
 
+		friend vectorIterator<T> & operator+(difference_type n, const vectorIterator<T> & rhs)
+		{ return (rhs + n); }
+		// 비교 연산자들을 friend함수로 만들어 놨지만, 그냥 멤버함수로 오버로딩 해도 될 것 같다.
 		friend bool operator==(const vectorIterator<T> & lhs, const vectorIterator<T> & rhs)
 		{ return(lhs.getBase() == rhs.getBase()); }
 		friend bool operator!=(const vectorIterator<T> & lhs, const vectorIterator<T> & rhs)
@@ -83,3 +89,5 @@ namespace ft
 		{ return(lhs.getBase() > rhs.getBase()); }
 	}; // class vectorIterator
 } // namespace ft
+
+#endif //FT_VECTOR_ITERATOR_HPP
