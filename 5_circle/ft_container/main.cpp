@@ -26,47 +26,75 @@ int main()
 	}
 	catch ( const std::exception & e )
 	{
-		std::cerr << e.what() << std::endl;
+		std::cout << std::endl;
+		std::cerr << "\033[0;31m" << e.what() << "\033[0m" << std::endl;
 	}
 	system("leaks test");
-}
-
-void vector_test()
-{
-	ft::vector<int> v(4);
-
-	std::cout << "size : " << v.size() << std::endl;
-	std::cout << "capacity : " << v.capacity() << std::endl;
-	std::cout << "max_size : " << v.max_size() << std::endl;
-	for (int i = 0 ; i < 10 ; i++)
-		std::cout << v[i] << " ";
-	std::cout << std::endl;
-
-	std::vector<int> array(4);
-
-	std::cout << "size : " << array.size() << std::endl;
-	std::cout << "capacity : " << array.capacity() << std::endl;
-	std::cout << "max_size : " << array.max_size() << std::endl;
-	for (int i = 0 ; i < 10 ; i++)
-		std::cout << array[i] << " ";
-	std::cout << std::endl;
 }
 
 void vector_iterator_test()
 {
 	int * ptr1 = new int(1);
 	int * ptr2 = new int(2);
-	std::cout << (void *)ptr1 << std::endl << (void *)ptr2 << std::endl;
+	std::cout << "ptr : " << ptr1 << std::endl << "ptr2 : " << ptr2 << std::endl;
 	std::cout << *ptr1 << std::endl << *ptr2 << std::endl;
 	std::cout << ((ptr1 == ptr2) ? "SAME" : "NOT SAME") << std::endl;
+	std::cout << "dist : " << ft::distance(ptr1, ptr2) << std::endl;
+	std::cout << (ptr2 - ptr1) << std::endl;
 
 
 	ft::vectorIterator<int> i1(ptr1);
 	ft::vectorIterator<int> i2(ptr2);
+	ft::vectorIterator<int> i3 = i1;
+	std::cout << "i1 : " << i1.getBase() << std::endl;
+	std::cout << "i2 : " << i2.getBase() << std::endl;
+	std::cout << "i3 : " << i3.getBase() << std::endl;
+	std::cout << *i1 << std::endl << *i2 << std::endl << *i3 << std::endl;
+	i3 = i2 - 4;
+	std::cout << "i1 : " << i1.getBase() << std::endl;
+	std::cout << "i2 : " << i2.getBase() << std::endl;
+	std::cout << "i3 : " << i3.getBase() << std::endl;
+	std::cout << *i1 << std::endl << *i2 << std::endl << *i3 << std::endl;
 	std::cout << ((i1 == i2) ? "SAME" : "NOT SAME") << std::endl;
+	std::cout << "dist : " << ft::distance(i1, i2) << std::endl;
+	std::cout << "dist : " << i2 - i1 << std::endl;
+	std::cout << (i1.getBase() + 4) << std::endl;
 
 	delete ptr1;
 	delete ptr2;
+}
+
+void vector_test()
+{
+	ft::vector<int> v(4);
+
+	v.push_back(1);
+	v.push_back(1);
+	v.push_back(1);
+	v.push_back(1);
+	// v.reserve(5);
+
+	std::cout << "size : " << v.size() << std::endl;
+	std::cout << "capacity : " << v.capacity() << std::endl;
+	std::cout << "max_size : " << v.max_size() << std::endl;
+	std::cout << "begin() : " << (*v.begin()) << std::endl;
+	std::cout << "end() : " << (*v.end()) << std::endl;
+	std::cout << "diff : " << ft::distance(v.begin(), v.end()) << std::endl;
+	for (int i = 0 ; i < 10 ; i++)
+		std::cout << v.at(i) << " ";
+	std::cout << std::endl;
+
+	// std::vector<int> array(4);
+
+	// array.push_back(1);
+
+
+	// std::cout << "size : " << array.size() << std::endl;
+	// std::cout << "capacity : " << array.capacity() << std::endl;
+	// std::cout << "max_size : " << array.max_size() << std::endl;
+	// for (int i = 0 ; i < 10 ; i++)
+	// 	std::cout << array[i] << " ";
+	// std::cout << std::endl;
 }
 
 void is_integral_test()

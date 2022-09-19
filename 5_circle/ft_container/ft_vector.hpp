@@ -6,7 +6,7 @@
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/09/06 16:16:00 by dkim2             #+#    #+#             */
-/*   Updated: 2022/09/19 18:53:35 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/09/19 21:51:23 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -233,20 +233,20 @@ namespace ft
 				throw(std::length_error("[ERROR] ft::vector::reserve() : length error"));
 			if (n <= this->_capacity)
 				return ;
-			pointer 	prev_start = this->_start;
-			pointer 	prev_end = this->_end;
-			size_type	prev_capacity = this->_capacity;
-			this->_capacity = n;
-			this->_start = this->_allocator_object.allocate(n);
-			this->_end = this->_start;
-			while (prev_start != prev_end)
+			
+			pointer	new_start = this->_allocator_object.allocate(n);
+			pointer new_end = new_start;
+			size_type size = this->_size;
+			pointer	target_ptr = this->_start;
+			for (int i = 0 ; i < this->_size ; i++)
 			{
-				this->_allocator_object.construct(this->_end, *prev_start);
-				this->_allocator_object.destroy(prev_start);
-				this->_end++;
-				prev_start++;
+				this->_allocator_object.construct(new_end++, *target_ptr);
+				this->_allocator_object.destroy(target_ptr++);
 			}
-			this->_allocator_object.deallocate(prev_start, prev_capacity);
+			this->_allocator_object.deallocate(this->_start, this->_capacity);
+			this->_start = new_start;
+			this->_end = new_end;
+			this->_capacity = n;
 		}
 		
 		// Element access
@@ -261,13 +261,13 @@ namespace ft
 		reference at(size_type n)
 		{
 			if (n >= this->_size)
-				throw std::out_of_range("ft::vector : Out of range");
+				throw std::out_of_range("ft::vector : at() Out of range");
 			return (*(this->_start + n));
 		}
 		const_reference at(size_type n) const
 		{
 			if (n >= this->_size)
-				throw std::out_of_range("ft::vector : Out of range");
+				throw std::out_of_range("ft::vector : const at() Out of range");
 			return (*(this->_start + n));
 		}
 		reference front()
@@ -323,7 +323,7 @@ namespace ft
 		void push_back(const value_type & val)
 		{
 			if ( this->_size == this->_capacity )
-				this->reserve(this->_size + 1);
+				this->reserve(this->_capacity + 1);
 			this->_allocator_object.construct(this->_end++, val);
 			this->_size++;
 		}
@@ -444,8 +444,8 @@ namespace ft
 		*/
 		void clear()
 		{
-			while (this->_start < this->_end)
-				this->_allocator_object.destroy(this->_end--);
+			while (this->_start != this->_end)
+				this->_allocator_object.destroy(--this->_end);
 			this->_size = 0;
 		}
 

@@ -6,7 +6,7 @@
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/09/07 01:08:38 by dkim2             #+#    #+#             */
-/*   Updated: 2022/09/18 17:40:21 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/09/19 21:02:23 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,7 +37,7 @@ namespace ft
 		pointer _base;
 	public:
 		// constructors and destructor
-		vectorIterator(pointer ptr = NULL) : _base(ptr) { std::cout << _base << std::endl;}
+		vectorIterator(pointer ptr = NULL) : _base(ptr) { }
 		vectorIterator(const vectorIterator & other) : _base(other.getBase()) {}
 		vectorIterator & operator=(const vectorIterator & other)
 		{
@@ -45,6 +45,7 @@ namespace ft
 				this->_base = other.getBase();
 			return (*this);
 		}
+
 		~vectorIterator() {}
 		// getter
 		const pointer & getBase() const { return this->_base; }
@@ -52,27 +53,31 @@ namespace ft
 		reference operator*() const { return (*(this->_base)); }
 		pointer operator->() const { return (this->_base); }
 		vectorIterator & operator++() { ++_base; return (*this); }
-		vectorIterator & operator++(int)
+		vectorIterator operator++(int)
 		{
 			vectorIterator temp = *this;
 			++_base;
 			return (temp);
 		}
 		vectorIterator & operator--() { --_base; return (*this); }
-		vectorIterator & operator--(int)
+		vectorIterator operator--(int)
 		{
 			vectorIterator temp = *this;
 			--_base;
 			return (temp);
 		}
-		vectorIterator & operator+(difference_type n) const	{ return (vectorIterator(_base + n)); }
-		vectorIterator & operator-(difference_type n) const { return ( *this + (-n)); }
-		vectorIterator & operator+=(difference_type n) { _base += n; return (_base); }
-		vectorIterator & operator-=(difference_type n) { _base -= n; return (_base); }
+		vectorIterator operator+(int n) const { return (vectorIterator(_base + n)); }
+		vectorIterator operator-(int n) const { return ( *this + (-n)); }
+		difference_type operator-(const vectorIterator & rhs ) const
+		{
+			return (this->_base - rhs.getBase());
+		}
+		vectorIterator & operator+=(int n) { _base += n; return (*this); }
+		vectorIterator & operator-=(int n) { _base -= n; return (*this); }
 		vectorIterator & operator[](difference_type n) { return (_base[n]); }
 		const vectorIterator & operator[](difference_type n) const { return (_base[n]); }
 
-		friend vectorIterator<T> & operator+(difference_type n, const vectorIterator<T> & rhs)
+		friend vectorIterator<T> operator+(difference_type n, const vectorIterator<T> & rhs)
 		{ return (rhs + n); }
 		// 비교 연산자들을 friend함수로 만들어 놨지만, 그냥 멤버함수로 오버로딩 해도 될 것 같다.
 		friend bool operator==(const vectorIterator<T> & lhs, const vectorIterator<T> & rhs)
@@ -80,13 +85,13 @@ namespace ft
 		friend bool operator!=(const vectorIterator<T> & lhs, const vectorIterator<T> & rhs)
 		{ return(lhs.getBase() != rhs.getBase()); }
 		friend bool operator>=(const vectorIterator<T> & lhs, const vectorIterator<T> & rhs)
-		{ return(lhs.getBase() <= rhs.getBase()); }
-		friend bool operator>(const vectorIterator<T> & lhs, const vectorIterator<T> & rhs)
-		{ return(lhs.getBase() < rhs.getBase()); }
-		friend bool operator<=(const vectorIterator<T> & lhs, const vectorIterator<T> & rhs)
 		{ return(lhs.getBase() >= rhs.getBase()); }
-		friend bool operator<(const vectorIterator<T> & lhs, const vectorIterator<T> & rhs)
+		friend bool operator>(const vectorIterator<T> & lhs, const vectorIterator<T> & rhs)
 		{ return(lhs.getBase() > rhs.getBase()); }
+		friend bool operator<=(const vectorIterator<T> & lhs, const vectorIterator<T> & rhs)
+		{ return(lhs.getBase() <= rhs.getBase()); }
+		friend bool operator<(const vectorIterator<T> & lhs, const vectorIterator<T> & rhs)
+		{ return(lhs.getBase() < rhs.getBase()); }
 	}; // class vectorIterator
 } // namespace ft
 
