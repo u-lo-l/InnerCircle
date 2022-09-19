@@ -6,7 +6,7 @@
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/09/06 16:16:00 by dkim2             #+#    #+#             */
-/*   Updated: 2022/09/18 17:47:30 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/09/19 18:53:35 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -120,8 +120,11 @@ namespace ft
 		{
 			this->_start = this->_allocator_object.allocate(n);
 			this->_end = this->_start;
-			while (this->_size++ < this->_capacity)
+			while (this->_size < this->_capacity)
+			{
 				this->_allocator_object.construct((this->_end)++, val);
+				this->_size++;
+			}
 		}
 		// range constructor
 		template <class InputIterator>
@@ -132,33 +135,37 @@ namespace ft
 			this->_capacity = ft::distance(first, last);
 			this->_start = this->_allocator_object().allocate(this->_capacity);
 			this->_start = this->_end;
-			while (this->_size++ < this->_capacity)
+			while (this->_size < this->_capacity)
+			{
 				this->_allocator_object.construct((this->_end)++, *(first++));
+				this->_size++;
+			}
 		}
 		// copy constructor
 		vector (const vector & x)
 		: _allocator_object(Alloc()), _size(0), _capacity(x._capacity)
 		{
 			this->_start = this->_allocator_object.allocate(this->_capacity);
-			this->end = this->_start;
+			this->_end = this->_start;
 			iterator	it = x._start;
-			while (this->_size++ < this->_capacity)
+			while (this->_size < this->_capacity)
+			{
 				this->_allocator_object.construct((this->_end)++, *(it++));
+				this->_size++;
+			}
 		}
 		// destructor
 		~vector()
 		{
-			// not yet
-			// destroy all elements and deallocates all storage
+			this->clear();
+			this->_allocator_object.deallocate(this->_start, this->_capacity);
 		}
 		
 		vector & operator= (const vector & x)
 		{
 			if (this == &x)
 				return (*this);
-			/*
-				delete current data here
-			*/
+			this->assign(x.begin(), x.end());
 			return (*this);
 		}
 		
@@ -169,18 +176,52 @@ namespace ft
 		iterator end() { return (iterator(this->_end)); }
 		const_iterator end() const { return (const_iterator(this->_end)); }
 
-		reverse_iterator rbegin() { return (iterator(this->end)); }
-		const_reverse_iterator rbegin() const { return (const_iterator(this->end)); }
+		reverse_iterator rbegin() { return (iterator(this->_end)); }
+		const_reverse_iterator rbegin() const { return (const_iterator(this->_end)); }
 		reverse_iterator rend() { return (iterator(this->_start)); }
 		const_reverse_iterator rend() const { return (const_iterator(this->_start)); }
 		
 		
 		// Capacity
-		size_type size() const { return (this->_size);}
-		size_type max_size() const { return (this->_allocator_object.max_size()); }
-		void resize(size_type n, value_type val = value_type());
-		size_type capacity() const { return (this->_capacity); }
-		bool empty() const { return (static_cast<bool>(!this->_size));}
+		size_type size() const
+		{
+			return (this->_size);
+		}
+		size_type max_size() const
+		{
+			return (this->_allocator_object.max_size());
+		}
+		void resize(size_type n, value_type val = value_type())
+		{
+			/*
+				if n < this->_size : remove elements beyond n-th
+				if n > this->_size : 
+				if n > this->_capacity : reallocation
+			*/
+			if (n == this->_size)
+				return ;
+			if (n > this->_capacity)
+				this->reserve(n);
+			pointer new_end =  this->_start + n;
+			if (n < this->_size)
+			{
+				while ( new_end != this->_end)
+					this->_allocator_object.destroy(--this->_end);
+			}
+			else
+			{
+				while ( new_end != this->_end )
+					this->_allocator_object.construct(this->_end++, val);
+			}
+		}
+		size_type capacity() const
+		{
+			return (this->_capacity);
+		}
+		bool empty() const
+		{
+			return (static_cast<bool>(!this->_size));
+		}
 		/*
 			reserve()
 			request a change in capacity
@@ -188,19 +229,37 @@ namespace ft
 		*/
 		void reserve(size_type n)
 		{
+			if (n > this->max_size())
+				throw(std::length_error("[ERROR] ft::vector::reserve() : length error"));
 			if (n <= this->_capacity)
 				return ;
-			pointer new_start = this->_allocator_object.allocate(n);
-			pointer new_end = new_start;	
+			pointer 	prev_start = this->_start;
+			pointer 	prev_end = this->_end;
+			size_type	prev_capacity = this->_capacity;
+			this->_capacity = n;
+			this->_start = this->_allocator_object.allocate(n);
+			this->_end = this->_start;
+			while (prev_start != prev_end)
+			{
+				this->_allocator_object.construct(this->_end, *prev_start);
+				this->_allocator_object.destroy(prev_start);
+				this->_end++;
+				prev_start++;
+			}
+			this->_allocator_object.deallocate(prev_start, prev_capacity);
 		}
 		
-		
 		// Element access
-		reference operator[](size_type n) {return (*(this->_start + n)); }
-		const_reference operator[](size_type n) const { return (*(this->_start + n)); }
+		reference operator[](size_type n)
+		{
+			return (*(this->_start + n));
+		}
+		const_reference operator[](size_type n) const
+		{
+			return (*(this->_start + n));
+		}
 		reference at(size_type n)
 		{
-			// if n >= this->_size : throw out_of_range exception
 			if (n >= this->_size)
 				throw std::out_of_range("ft::vector : Out of range");
 			return (*(this->_start + n));
@@ -211,11 +270,22 @@ namespace ft
 				throw std::out_of_range("ft::vector : Out of range");
 			return (*(this->_start + n));
 		}
-		reference front() { return (*(this->_start)); }
-		const_reference front() const { return (*(this->_start)); }
-		reference back() { return (*(this->_end - 1)); }
-		const_reference back() const { return (*(this->_end - 1)); }
-
+		reference front()
+		{
+			return (*(this->_start));
+		}
+		const_reference front() const
+		{
+			return (*(this->_start));
+		}
+		reference back()
+		{
+			return (*(this->_end - 1));
+		}
+		const_reference back() const
+		{
+			return (*(this->_end - 1));
+		}
 
 		// Modifiers
 		/*
@@ -225,34 +295,148 @@ namespace ft
 		template <class InputIterator>
 		void assign(InputIterator first, InputIterator last)
 		{
-			difference_type new_size = ft::distance(first, last);
-			if (new_size <= this->_capacity)
-			{
-				this->_end = this->_start;
-				for ( _size = 0 ; _size < new_size ; _size++)
-					this->_allocator_object.construct(this->_end++, *(first++));
-			}
-			else
+			this->clear();
+			size_type new_size = static_cast<size_type>(ft::distance(first, last));
+			if (new_size > this->_capacity)
 			{
 				this->_allocator_object.deallocate(this->_first, this->_size);
-				this->_first;
+				this->_start = this->_allocator_object.allocate(new_size);
 			}
+			this->_end = this->_start;
+			for ( _size = 0 ; _size < new_size ; _size++)
+				this->_allocator_object.construct(this->_end++, *(first++));
 		}
-		void assign(size_type n, const value_type & val);
+		void assign(size_type n, const value_type & val)
+		{
+			this->clear();
+			if (n > this->_capacity)
+			{
+				this->_allocator_object.deallocate(this->_start, this->_size);
+				this->_capacity = n;
+				this->_start = this->_allocator_object.allocate(this->_capacity);
+			}
+			this->_end = this->_start;
+			for (this->_size = 0; _size < n ; _size++, _end++)
+				this->_allocator_object.construct(this->_end, val);
+		}
 		
-		void push_back(const value_type & val);
+		void push_back(const value_type & val)
+		{
+			if ( this->_size == this->_capacity )
+				this->reserve(this->_size + 1);
+			this->_allocator_object.construct(this->_end++, val);
+			this->_size++;
+		}
 		
-		void pop_back();
+		void pop_back()
+		{
+			if ( this->_size == 0)
+				return ;
+			this->_allocator_object.destroy(--this->_end);
+		}
 		
-		iterator insert(iterator position, const value_type & val);
-		void insert(iterator position, size_type n, const value_type & val);
+		iterator insert(iterator position, const value_type & val)
+		{
+			if ( this->_size + 1 > this->_capacity )
+				this->reserve(this->_size + 1);
+			pointer target_ptr = this->_end++;
+			while (target_ptr != position)
+			{
+				this->_allocator_object.construct(target_ptr, *target_ptr);
+				this->_allocator_object.destroy(--target_ptr);
+			}
+			this->_allocator_object.construct(target_ptr, val);
+		}
+
+		void insert(iterator position, size_type n, const value_type & val)
+		{
+			if ( this->_size + n > this->_capacity )
+				this->reserve(this->_size + n);
+			pointer construct_ptr = this->_end + n;
+			pointer destroy_ptr = this->_end;
+			while ( destroy_ptr != position )
+			{
+				this->_allocator_object.construct(--construct_ptr, *(--destroy_ptr));
+				this->_allocator_object.destroy(destroy_ptr);
+			}
+			while ( construct_ptr != position )
+				this->_allocator_object.construct(--construct_ptr, val);
+			this->_size += n;
+			this->_end += n;
+		}
+		
 		template <class InputIterator>
-		void insert(iterator position, InputIterator first, iterator last);
+		void insert(iterator position, InputIterator first, InputIterator last)
+		{
+			const difference_type n = ft::distance(first, last);
+			if ( this->_size + n > this->_capacity )
+				this->reserve(this->_size + n);
+			pointer construct_ptr = this->_end + n;
+			pointer destroy_ptr = this->_end;
+			while ( destroy_ptr != position )
+			{
+				this->_allocator_object.construct(--construct_ptr, *(--destroy_ptr));
+				this->_allocator_object.destroy(destroy_ptr);
+			}
+			while ( construct_ptr != position )
+				this->_allocator_object.construct(--construct_ptr, *(--last));
+			this->_size += n;
+			this->_end += n;
+		}
 		
-		iterator erase(iterator position);
-		iterator erase(iterator first, iterator last);
+		iterator erase(iterator position)
+		{
+			pointer target_ptr = &(*position);
+
+			this->_allocator_object.destroy(target_ptr);
+			while (target_ptr != this->_end)
+			{
+				this->_allocator_object.construct(target_ptr, *(++target_ptr));
+				this->_allocator_object.destroy(target_ptr);
+			}
+			this->_end--;
+			this->_size--;
+			return (position);
+		}
+		iterator erase(iterator first, iterator last)
+		{
+			pointer first_ptr = &(*first);
+			pointer last_ptr = &(*last);
+			const difference_type range = last_ptr - first_ptr;
+
+			while (first_ptr != last_ptr)
+				this->_allocator_object.destroy(first_ptr++);
+			first_ptr = &(*first);
+			while (last_ptr != this->_end)
+				this->_allocator_object.construct(first_ptr++, last_ptr++);
+			this->_size -= range;
+			this->_end -= range;
+			return (first);
+		}
 		
-		void swap(vector & x);
+		void swap(vector & x)
+		{
+			if (*this == x)
+				return ;
+			
+			allocator_type alloc_temp = x._allocator_object;
+			pointer	start_temp = x._start;
+			pointer end_temp = x._end;
+			size_type size_temp = x._size;
+			size_type capacity_temp = x._capacity;
+
+			x._allocator_object = this->_allocator_object;
+			x._start = this->_start;
+			x._end = this->_end;
+			x._size = this->_size;
+			x._capacity = this->_capacity;
+
+			this->_allocator_object = alloc_temp;
+			this->_start = start_temp;
+			this->_end = end_temp;
+			this->_size = size_temp;
+			this->_capacity = capacity_temp;
+		}
 		
 		/*
 			removes all elements from vector. leaving the container with size of 0

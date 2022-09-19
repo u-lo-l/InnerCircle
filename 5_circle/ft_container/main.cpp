@@ -5,11 +5,54 @@
 #include "ft_is_integral.hpp"
 #include "ft_enable_if.hpp"
 
+#include <vector>
+
+void vector_test();
+
+void vector_iterator_test();
+
 void is_integral_test();
 
 void enable_if_test();
 
 int main()
+{
+	try
+	{
+		vector_test();
+		// vector_iterator_test();
+		// is_integral_test();
+		// enable_if_test();
+	}
+	catch ( const std::exception & e )
+	{
+		std::cerr << e.what() << std::endl;
+	}
+	system("leaks test");
+}
+
+void vector_test()
+{
+	ft::vector<int> v(4);
+
+	std::cout << "size : " << v.size() << std::endl;
+	std::cout << "capacity : " << v.capacity() << std::endl;
+	std::cout << "max_size : " << v.max_size() << std::endl;
+	for (int i = 0 ; i < 10 ; i++)
+		std::cout << v[i] << " ";
+	std::cout << std::endl;
+
+	std::vector<int> array(4);
+
+	std::cout << "size : " << array.size() << std::endl;
+	std::cout << "capacity : " << array.capacity() << std::endl;
+	std::cout << "max_size : " << array.max_size() << std::endl;
+	for (int i = 0 ; i < 10 ; i++)
+		std::cout << array[i] << " ";
+	std::cout << std::endl;
+}
+
+void vector_iterator_test()
 {
 	int * ptr1 = new int(1);
 	int * ptr2 = new int(2);
@@ -24,9 +67,6 @@ int main()
 
 	delete ptr1;
 	delete ptr2;
-
-	// is_integral_test();
-	// enable_if_test();
 }
 
 void is_integral_test()
@@ -58,9 +98,9 @@ typename ft::enable_if<ft::is_integral<T>::value,bool>::type
 is_odd (T i) {return bool(i%2);}
 
 // 2. the second template argument is only valid if T is an integral type:
-template < class T,
-			class = typename ft::enable_if<ft::is_integral<T>::value>::type>
-bool is_even (T i) {return !bool(i%2);}
+// template < class T,
+// 			class = typename ft::enable_if<ft::is_integral<T>::value>::type>
+// bool is_even (T i) {return !bool(i%2);}
 
 void enable_if_test()
 {
@@ -68,5 +108,5 @@ void enable_if_test()
 
 	std::cout << std::boolalpha;
 	std::cout << "i is odd: " << is_odd(i) << std::endl;
-	std::cout << "i is even: " << is_even(i) << std::endl;
+	// std::cout << "i is even: " << is_even(i) << std::endl;
 }
