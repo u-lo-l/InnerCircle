@@ -29,7 +29,7 @@ int main()
 		std::cout << std::endl;
 		std::cerr << "\033[0;31m" << e.what() << "\033[0m" << std::endl;
 	}
-	system("leaks test");
+	// system("leaks test");
 }
 
 void vector_iterator_test()

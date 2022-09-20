@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_vector.hpp                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
+/*   By: dkim2 <dkim2@student.42seoul.kr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/09/06 16:16:00 by dkim2             #+#    #+#             */
-/*   Updated: 2022/09/19 21:51:23 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/09/20 15:45:59 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -132,12 +132,12 @@ namespace ft
 				const allocator_type & alloc = allocator_type())
 		: _allocator_object(alloc), _size(0)
 		{
-			this->_capacity = ft::distance(first, last);
-			this->_start = this->_allocator_object().allocate(this->_capacity);
-			this->_start = this->_end;
+			this->_capacity = static_cast<size_type>(ft::distance(first, last));
+			this->_start = this->_allocator_object.allocate(this->_capacity);
+			this->_end = this->_start;
 			while (this->_size < this->_capacity)
 			{
-				this->_allocator_object.construct((this->_end)++, *(first++));
+				this->_allocator_object.construct(this->_end++, *(first++));
 				this->_size++;
 			}
 		}
@@ -299,7 +299,7 @@ namespace ft
 			size_type new_size = static_cast<size_type>(ft::distance(first, last));
 			if (new_size > this->_capacity)
 			{
-				this->_allocator_object.deallocate(this->_first, this->_size);
+				this->_allocator_object.deallocate(this->_start, this->_size);
 				this->_start = this->_allocator_object.allocate(new_size);
 			}
 			this->_end = this->_start;
