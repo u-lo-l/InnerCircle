@@ -6,7 +6,7 @@
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/09/06 16:16:00 by dkim2             #+#    #+#             */
-/*   Updated: 2022/09/21 21:00:34 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/09/21 23:42:46 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -129,7 +129,9 @@ namespace ft
 		// range constructor
 		template <class InputIterator>
 		vector (InputIterator first, InputIterator last,
-				const allocator_type & alloc = allocator_type())
+				const allocator_type & alloc = allocator_type(), 
+				typename ft::enable_if<!ft::is_integral<InputIterator>::value, InputIterator>::type = 0
+				)
 		: _allocator_object(alloc), _size(0)
 		{
 			this->_capacity = static_cast<size_type>(ft::distance(first, last));
@@ -293,7 +295,13 @@ namespace ft
 			 ☆ This causes an automatic reallocation of the storage if the size of new vector surpassess the current capacity.
 		*/
 		template <class InputIterator>
-		void assign(InputIterator first, InputIterator last)
+		void
+		assign
+		(
+			InputIterator first,
+			InputIterator last,
+			typename ft::enable_if<!ft::is_integral<InputIterator>::value, InputIterator>::type = 0
+		)
 		{
 			this->clear();
 			size_type new_size = static_cast<size_type>(ft::distance(first, last));
@@ -346,6 +354,7 @@ namespace ft
 				this->_allocator_object.destroy(--target_ptr);
 			}
 			this->_allocator_object.construct(target_ptr, val);
+			return (position);
 		}
 
 		void insert(iterator position, size_type n, const value_type & val)
@@ -366,7 +375,14 @@ namespace ft
 		}
 		
 		template <class InputIterator>
-		void insert(iterator position, InputIterator first, InputIterator last)
+		void
+		insert
+		(
+			iterator position,
+			InputIterator first,
+			InputIterator last,
+			typename ft::enable_if<!ft::is_integral<InputIterator>::value, InputIterator>::type = 0
+		)
 		{
 			const difference_type n = ft::distance(first, last);
 			if ( this->_size + n > this->_capacity )
@@ -391,8 +407,8 @@ namespace ft
 			this->_allocator_object.destroy(target_ptr);
 			while (target_ptr != this->_end)
 			{
-				this->_allocator_object.construct(target_ptr, *(++target_ptr));
-				this->_allocator_object.destroy(target_ptr);
+				this->_allocator_object.construct(target_ptr, *(target_ptr + 1));
+				this->_allocator_object.destroy(++target_ptr);
 			}
 			this->_end--;
 			this->_size--;
@@ -408,7 +424,7 @@ namespace ft
 				this->_allocator_object.destroy(first_ptr++);
 			first_ptr = &(*first);
 			while (last_ptr != this->_end)
-				this->_allocator_object.construct(first_ptr++, last_ptr++);
+				this->_allocator_object.construct(first_ptr++, *(last_ptr++));
 			this->_size -= range;
 			this->_end -= range;
 			return (first);

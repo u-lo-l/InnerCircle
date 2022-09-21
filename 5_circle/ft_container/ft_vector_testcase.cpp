@@ -34,15 +34,15 @@ int main()
 	std::cout << "FT_VECTOR CASE";
 	std::cout << "\033[0m" << std::endl;
 	ft_vector_test();
-	std::cout << "\033[1;35m";
-	std::cout << "STD_VECTOR CASE";
-	std::cout << "\033[0m" << std::endl;
-	std_vector_test();
+	// std::cout << "\033[1;35m";
+	// std::cout << "STD_VECTOR CASE";
+	// std::cout << "\033[0m" << std::endl;
+	// std_vector_test();
 }
 
 void ft_vector_test()
 {
-	using std::vector;
+	using ft::vector;
 	// (constructors)
 	//	---> default
 	vector<int> myvector1;
@@ -72,12 +72,12 @@ void ft_vector_test()
 	//	---> const
 	// rbegin
 	//	---> non const
-	std::cout << "rbegin() " << &*(myvector3.rbegin()) << std::endl;
+	std::cout << "rbegin() " << *(myvector3.rbegin()) << std::endl;
 	std::cout << "value of right after rbegin() " << *(myvector3.rbegin()) << std::endl;
 	//	---> const
 	// rend
 	//	---> non const
-	std::cout << "rend() " << &*(myvector3.rend()) << std::endl;
+	std::cout << "rend() " << *(myvector3.rend()) << std::endl;
 	std::cout << "value of rend() " << *(myvector3.rend()) << std::endl;
 	//	---> const
 	// size
@@ -157,14 +157,49 @@ void ft_vector_test()
 	myvector3.assign(7U, 100);
 	print_intvector_info("myvector3", myvector3);
 	// push_back
+	myvector3.push_back(200);
 	// pop_back
+	myvector3.pop_back();
 	// insert
-	// erase
+	//	---> single element
+	vector<int>::iterator it = myvector3.begin();
+	it = myvector3.insert(it, 300);
+	print_intvector_info("myvector3", myvector3);
+	//	---> fill
+	myvector3.insert(it, 2, 123);
+	print_intvector_info("myvector3", myvector3);
+	//	---> range
+	it += 3;
+	myvector3.insert(it, myints, myints + 3);
+	print_intvector_info("myvector3", myvector3);
+	// erase : invalid position or range causes Undefined Behavior
+	// ---> position
+	myvector3.erase(it);
+	print_intvector_info("myvector3", myvector3);
+	// ---> range
+	myvector3.erase(it, it + 5);
+	print_intvector_info("myvector3", myvector3);
 	// swap
+	std::cout << "swap (member function)" << std::endl;
+	print_intvector_info("myvector2", myvector2);
+	print_intvector_info("myvector3", myvector3);
+	myvector3.swap(myvector2);
+	print_intvector_info("myvector2", myvector2);
+	print_intvector_info("myvector3", myvector3);
 	// clear
+	std::cout << "clear myvector2" << std::endl;
+	myvector2.clear();
+	print_intvector_info("myvector2", myvector2);
 	// get_allocator
 	// (relational operators)
 	// swap
+	std::cout << "swap (non member function)" << std::endl;
+	myvector1.assign(myints, myints+3);
+	print_intvector_info("myvector1", myvector1);
+	print_intvector_info("myvector2", myvector2);
+	swap(myvector1, myvector2);
+	print_intvector_info("myvector1", myvector1);
+	print_intvector_info("myvector2", myvector2);
 	// (destructor)
 }
 
@@ -294,7 +329,7 @@ void std_vector_test()
 	it = myvector3.insert(it, 300);
 	print_intvector_info("myvector3", myvector3);
 	//	---> fill
-	it = myvector3.insert(it, 2, 123);
+	myvector3.insert(it, 2, 123);
 	print_intvector_info("myvector3", myvector3);
 	//	---> range
 	it += 3;
@@ -322,6 +357,7 @@ void std_vector_test()
 	// (relational operators)
 	// swap
 	std::cout << "swap (non member function)" << std::endl;
+	myvector1.assign(myints, myints+3);
 	print_intvector_info("myvector1", myvector1);
 	print_intvector_info("myvector2", myvector2);
 	swap(myvector1, myvector2);
