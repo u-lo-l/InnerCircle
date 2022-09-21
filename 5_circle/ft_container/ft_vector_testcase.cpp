@@ -316,9 +316,16 @@ void std_vector_test()
 	print_intvector_info("myvector3", myvector3);
 	// clear
 	std::cout << "clear myvector2" << std::endl;
-	
+	myvector2.clear();
+	print_intvector_info("myvector2", myvector2);
 	// get_allocator
 	// (relational operators)
 	// swap
+	std::cout << "swap (non member function)" << std::endl;
+	print_intvector_info("myvector1", myvector1);
+	print_intvector_info("myvector2", myvector2);
+	swap(myvector1, myvector2);
+	print_intvector_info("myvector1", myvector1);
+	print_intvector_info("myvector2", myvector2);
 	// (destructor)
 }
