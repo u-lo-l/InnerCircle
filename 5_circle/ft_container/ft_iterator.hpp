@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_iterator.hpp                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkim2 <dkim2@student.42seoul.kr>           +#+  +:+       +#+        */
+/*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/09/02 16:42:46 by dkim2             #+#    #+#             */
-/*   Updated: 2022/09/20 14:55:36 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/09/22 12:10:00 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -135,8 +135,10 @@ namespace ft
 			operator* :
 				returns a reference to the pointed by iterator.
 				decreases a copy of its base_iterator and returns the dereferencing it.
+			반환 타입이 value_type인 경우, 외부에서 &*(vector.rbegin())과 같은 것이 컴파일 안된다.
+			error msg: cannot take the address of an rvalue of type....
 		*/
-		value_type operator*() const
+		reference operator*() const
 		{
 			iterator_type temp = this->current;
 			temp--;

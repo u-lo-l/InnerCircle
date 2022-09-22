@@ -6,7 +6,7 @@
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/09/07 01:08:38 by dkim2             #+#    #+#             */
-/*   Updated: 2022/09/21 20:58:29 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/09/22 12:27:37 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,8 +74,8 @@ namespace ft
 		}
 		vectorIterator & operator+=(int n) { _base += n; return (*this); }
 		vectorIterator & operator-=(int n) { _base -= n; return (*this); }
-		vectorIterator & operator[](difference_type n) { return (_base[n]); }
-		const vectorIterator & operator[](difference_type n) const { return (_base[n]); }
+		reference operator[](difference_type n) { return (*(_base + n)); }
+		const reference operator[](difference_type n) const { return (*(_base + n)); }
 
 		friend vectorIterator<T> operator+(difference_type n, const vectorIterator<T> & rhs)
 		{ return (rhs + n); }

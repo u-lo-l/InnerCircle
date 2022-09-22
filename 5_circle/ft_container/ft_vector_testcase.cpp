@@ -34,10 +34,10 @@ int main()
 	std::cout << "FT_VECTOR CASE";
 	std::cout << "\033[0m" << std::endl;
 	ft_vector_test();
-	// std::cout << "\033[1;35m";
-	// std::cout << "STD_VECTOR CASE";
-	// std::cout << "\033[0m" << std::endl;
-	// std_vector_test();
+	std::cout << "\033[1;35m";
+	std::cout << "STD_VECTOR CASE";
+	std::cout << "\033[0m" << std::endl;
+	std_vector_test();
 }
 
 void ft_vector_test()
@@ -79,6 +79,9 @@ void ft_vector_test()
 	//	---> non const
 	std::cout << "rend() " << *(myvector3.rend()) << std::endl;
 	std::cout << "value of rend() " << *(myvector3.rend()) << std::endl;
+	// std::cout << std::boolalpha;
+	// std::cout << (myvector1.begin() == myvector1.rend()) << std::endl;
+	// std::cout << std::noboolalpha;
 	//	---> const
 	// size
 	std::cout << "myvector3 size : " << myvector3.size() << std::endl;
@@ -242,6 +245,7 @@ void std_vector_test()
 	//	---> non const
 	std::cout << "rend() " << &*(myvector3.rend()) << std::endl;
 	std::cout << "value of rend() " << *(myvector3.rend()) << std::endl;
+
 	//	---> const
 	// size
 	std::cout << "myvector3 size : " << myvector3.size() << std::endl;

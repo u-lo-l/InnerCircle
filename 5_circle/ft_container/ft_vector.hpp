@@ -6,7 +6,7 @@
 /*   By: dkim2 <dkim2@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2022/09/06 16:16:00 by dkim2             #+#    #+#             */
-/*   Updated: 2022/09/21 23:42:46 by dkim2            ###   ########.fr       */
+/*   Updated: 2022/09/22 21:27:41 by dkim2            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -128,10 +128,9 @@ namespace ft
 		}
 		// range constructor
 		template <class InputIterator>
-		vector (InputIterator first, InputIterator last,
-				const allocator_type & alloc = allocator_type(), 
-				typename ft::enable_if<!ft::is_integral<InputIterator>::value, InputIterator>::type = 0
-				)
+		vector (typename ft::enable_if<!ft::is_integral<InputIterator>::value, InputIterator>::type first,
+				InputIterator last,
+				const allocator_type & alloc = allocator_type() )
 		: _allocator_object(alloc), _size(0)
 		{
 			this->_capacity = static_cast<size_type>(ft::distance(first, last));
@@ -298,9 +297,8 @@ namespace ft
 		void
 		assign
 		(
-			InputIterator first,
-			InputIterator last,
-			typename ft::enable_if<!ft::is_integral<InputIterator>::value, InputIterator>::type = 0
+			typename ft::enable_if<!ft::is_integral<InputIterator>::value, InputIterator>::type first,
+			InputIterator last
 		)
 		{
 			this->clear();
@@ -379,9 +377,8 @@ namespace ft
 		insert
 		(
 			iterator position,
-			InputIterator first,
-			InputIterator last,
-			typename ft::enable_if<!ft::is_integral<InputIterator>::value, InputIterator>::type = 0
+			typename ft::enable_if<!ft::is_integral<InputIterator>::value, InputIterator>::type first,
+			InputIterator last
 		)
 		{
 			const difference_type n = ft::distance(first, last);
@@ -468,7 +465,7 @@ namespace ft
 		// Allocator
 		allocator_type get_allocator() const
 		{
-			return (this->_allocator_object);
+			return (this->_allocator_object());
 		}
 
 		// C. Non-member Functions
