@@ -1,10 +1,7 @@
 #ifndef MAP_FUNCTOR
 # define MAP_FUNCTOR
 # include <iostream>
-# include <vector>
-# include <stack>
-# include <deque>
-# include <list>
+# include <map>
 # include <utility>
 # include "../include/ft_map.hpp"
 # include "../include/ft_pair.hpp"
@@ -39,7 +36,7 @@ private :
     void _equal_range();
 public :
 	MapTestFunctor()
-	: _num(1000), _map(Map()), _val(value_creator<_Tp>()), _list(std::list<_pair_type>())
+	: _num(10000), _map(Map()), _val(value_creator<_Tp>()), _list(std::list<_pair_type>())
 	{
 		for (int i = 0 ; i < _num ; i++)
 		{
@@ -83,7 +80,9 @@ void MapTestFunctor<M, T>::_time_check(int index)
 	start = clock();
 	(this->*_tester[index])();
 	finish = clock();
-	std::cout << "\t||time     : " <<std::setw(8) << std::setfill('_') <<(double)(finish - start) << "ms" << std::endl;
+	// std::cout.precision(3);
+	std::cout << "\t||time     : " <<std::setw(9) << std::setfill('_') << ((double)(finish - start) / CLOCKS_PER_SEC * 1000) << "ms" << std::endl;
+
 }
 
 template<class M ,class T>
@@ -113,7 +112,6 @@ void MapTestFunctor<M, T>::_insert()
 	typename M::iterator it = this->_map.begin();
 	std::cout << std::endl;
 
-	// this->_map.print_map_info();
 }
 
 template<class M ,class T>
@@ -126,7 +124,6 @@ void MapTestFunctor<M, T>::_erase()
 		this->_map.erase(_map.begin());
 	std::cout << "\nafter";
 	this->_print_info();
-	// this->_map.print_map_info();
 
 	std::cout << "\t<case2>" << std::endl;
 	std::cout << "before";
@@ -135,7 +132,6 @@ void MapTestFunctor<M, T>::_erase()
 		this->_map.erase(--_map.end());
 	std::cout << "\nafter";
 	this->_print_info();
-	// this->_map.print_map_info();
 
 	std::cout << "\t<case3>" << std::endl;
 	std::cout << "before";
@@ -144,16 +140,14 @@ void MapTestFunctor<M, T>::_erase()
 		this->_map.erase(_map.begin());
 	std::cout << "\nafter";
 	this->_print_info();
-	// this->_map.print_map_info();
 
-	// std::cout << "\t<case4>" << std::endl;
-	// std::cout << "before";
-	// this->_print_info();
-	// for (int i = 0 ; i < _num / 10 ; i++)
-	// 	this->_map.erase(--_map.end());
-	// std::cout << "\nafter";
-	// this->_print_info();
-	// this->_map.print_map_info();
+	std::cout << "\t<case4>" << std::endl;
+	std::cout << "before";
+	this->_print_info();
+	for (int i = 0 ; i < _num / 10 ; i++)
+		this->_map.erase(--_map.end());
+	std::cout << "\nafter";
+	this->_print_info();
 
 	std::cout << "\t<case5>" << std::endl;
 	std::cout << "before";
@@ -161,7 +155,6 @@ void MapTestFunctor<M, T>::_erase()
 	this->_map.erase(_map.begin(), _map.end());
 	std::cout << "\nafter";
 	this->_print_info();
-	// this->_map.print_map_info();
 }
 	
 template<class M ,class T>
@@ -218,14 +211,20 @@ template<class M ,class T>
 void MapTestFunctor<M, T>::_lower_bound()
 {
 	typename M::iterator l_bound = _map.lower_bound(_val(_num/2));
-	std::cout << "\tlower bound" << *l_bound << std::endl;
+	if (l_bound == this->_map.end())
+		std::cout << "\tlower bound " << "end()" << std::endl;
+	else
+		std::cout << "\tlower bound " << *l_bound << std::endl;
 }
 
 template<class M ,class T>
 void MapTestFunctor<M, T>::_upper_bound()
 {
 	typename M::iterator u_bound = _map.upper_bound(_val(_num/2));
-	std::cout << "\tupper bound" << *u_bound << std::endl;
+	if (u_bound == this->_map.end())
+		std::cout << "\tupper bound " << "end()" << std::endl;
+	else
+		std::cout << "\tupper bound " << *u_bound << std::endl;
 }
 
 template<class M ,class T>
@@ -233,8 +232,16 @@ void MapTestFunctor<M, T>::_equal_range()
 {
 	TESTING_NAMESPACE::pair<typename M::iterator, typename M::iterator> _range;
 	_range = _map.equal_range(_val(_num/2));
-	std::cout << "\tlower bound" << *_range.first << std::endl;
-	std::cout << "\tupper bound" << *_range.second << std::endl;
+
+	if (_range.first == this->_map.end())
+		std::cout << "\tlower bound " << "end()" << std::endl;
+	else
+		std::cout << "\tlower bound " << *_range.first << std::endl;
+
+	if (_range.second == this->_map.end())
+		std::cout << "\tupper bound " << "end()" << std::endl;
+	else
+		std::cout << "\tupper bound " << *_range.second << std::endl;
 }
 
 #endif
